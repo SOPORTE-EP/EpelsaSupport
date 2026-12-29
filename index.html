@@ -169,7 +169,7 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.13.12');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.13.13');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
@@ -203,7 +203,7 @@ $('f-up').onsubmit=e=>{e.preventDefault();busy($('up-btn'),async()=>{
     if(!$('up-pol').checked){setMsg('up-msg','Debes aceptar la Política de Privacidad.','err');return;}
     const r=await A.signUp($('up-email').value,$('up-pass').value,{nombre:($('up-nombre').value.trim()+' '+$('up-apell').value.trim()).trim(),empresa:$('up-empresa').value.trim(),telefono:$('up-tel').value.trim(),politica_aceptada_at:new Date().toISOString()});
     if(r.needsConfirm){
-      setMsg('up-msg','Cuenta creada. Revisa tu correo y pulsa el enlace de confirmación (mira también el spam). Después, un administrador aprobará tu acceso.','ok');
+      setMsg('up-msg','Cuenta creada. Revisa tu correo y pulsa el enlace de confirmación (mira también el spam). Al confirmarlo podrás entrar con acceso de Distribuidor; el Administrador principal te asignará después otro rol si procede.','ok');
       $('f-up').reset();$('up-btn').disabled=true;
     }else await boot();
   }catch(err){setMsg('up-msg',err.message,'err');}
