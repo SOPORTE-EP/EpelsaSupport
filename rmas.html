@@ -182,7 +182,7 @@ td{padding:8px 8px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;
 .file-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;padding:2px 6px;border-radius:4px}
 .file-del:hover{background:#fee2e2;color:#b91c1c}
 /* RMA Label preview */
-.label-wrap{max-width:560px;margin:0 auto}
+.label-wrap{max-width:560px;margin:0 auto}#rma-label-blk .label-wrap{margin:0}
 .label-preview{background:#fff;border:2px solid #bbb;border-radius:6px;padding:0;font-family:'Inter',sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.1)}
 .label-header{background:#0c2461;color:#fff;padding:12px 20px;border-radius:4px 4px 0 0;display:flex;align-items:center;gap:12px}
 .label-header img{height:28px;mix-blend-mode:screen}
@@ -628,9 +628,10 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
 
 <!-- DETAIL -->
 <div class="main" id="vd">
-  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
-    <!-- LEFT: label preview -->
-    <div style="flex:0 0 380px">
+  <div style="display:flex;gap:16px;flex-direction:column;align-items:stretch">
+    <!-- ABAJO: etiqueta del RMA y sus opciones -->
+    <div id="rma-label-blk" style="order:2;width:100%;max-width:420px">
+      <div style="font-size:13px;font-weight:600;margin:6px 0 10px;color:var(--muted)">🏷️ Etiqueta del RMA</div>
       <div class="label-wrap">
 
         <div id="print-area">
@@ -682,8 +683,8 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
     </div>
 
     <!-- RIGHT
-    <!-- RIGHT: edit form -->
-    <div style="flex:1;min-width:300px">
+    <!-- ARRIBA: formulario -->
+    <div style="order:1;width:100%;min-width:0">
       <div class="dcard">
         <div class="dhead" style="gap:12px">
           <button class="bkb" onclick="backToList()" aria-label="Volver al listado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
@@ -706,8 +707,6 @@ document.addEventListener('DOMContentLoaded',()=>{initDarkMode();initTheme();});
         </div>
         <div id="d-closed"></div>
         <div class="dbody">
-            
-          </div>
           <div class="fgrid">
             
             <div class="fg"><label>Nº Serie</label><div id="d-serie-box" class="ser-box"></div></div>
@@ -3270,8 +3269,8 @@ document.addEventListener('DOMContentLoaded',async ()=>{
 </div>
 
 <script>window.__portalLite=1;</script>
-<script src="portal-ui.js?v=2026-12-28g"></script>
-<script src="portal-roles.js?v=2026-12-28g"></script>
+<script src="portal-ui.js?v=2026-12-29a"></script>
+<script src="portal-roles.js?v=2026-12-29a"></script>
 <script>PortalRoles.wire('rmas');</script>
 </body>
 </html>

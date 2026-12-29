@@ -169,7 +169,7 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.0');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.2');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
@@ -333,6 +333,13 @@ async function loadKpis(me){
 async function out(){await A.signOut();location.replace(A.HOME);}
 
 (async function(){
+  // Enlace de correo con error (caducado / ya usado): se avisa en vez de quedarse en silencio
+  try{const eh=new URLSearchParams(location.hash.replace(/^#/,''));
+    if(eh.get('error_code')||(eh.get('error')&&eh.get('error_description'))){
+      history.replaceState(null,'',location.pathname+location.search);
+      setTimeout(()=>U.toast(eh.get('error_code')==='otp_expired'
+        ?'Ese enlace ya se usó o ha caducado. Si ya lo abriste antes, tu correo puede estar confirmado: prueba a iniciar sesión. Si no, solicita otro correo.'
+        :'No se pudo validar el enlace del correo: '+(eh.get('error_description')||'').replace(/\+/g,' '),'err'),600);}}catch(e){}
   const t=A.consumeHash();
   if(t==='recovery'){show('v-auth');form('f-new');return;}
   if(t==='signup'||t==='email'){U.toast('Correo confirmado ✔','ok');}
