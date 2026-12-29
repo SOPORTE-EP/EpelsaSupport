@@ -97,7 +97,8 @@ async function signIn(email,password){
   saveSession(toSession(j));return loadSession();
 }
 async function signUp(email,password,meta){
-  const j=await auth('signup',{body:{email:email.trim(),password,data:meta||{}}});
+  const back=location.origin+location.pathname.replace(/[^/]*$/,'')+HOME;
+  const j=await auth('signup?redirect_to='+encodeURIComponent(back),{body:{email:email.trim(),password,data:meta||{}}});
   if(j&&j.access_token){saveSession(toSession(j));return {needsConfirm:false};}
   return {needsConfirm:true};
 }
