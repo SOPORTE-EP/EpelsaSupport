@@ -343,8 +343,7 @@ body{transition:background-color .3s,color .3s}
     <select id="sol-dept" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
     <span class="flab">Año:</span>
     <select id="sol-year" onchange="renderSolicitudes()" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none"></select>
-    <button class="btn bo" id="btn-pet" onclick="openPeticion()" title="Pedir vacaciones o días; un administrador deberá aprobarlo">🙋 Pedir vacaciones / días</button>
-    <button class="btn bb" onclick="openAddEvent()">➕ Nueva solicitud</button>
+    <button class="btn bb" id="btn-new-sol" onclick="nuevaSolicitud()" title="Nueva solicitud">➕ Nueva solicitud</button>
   </div>
   <div id="dept-banner"></div>
   <div id="pet-wrap"></div>
@@ -368,9 +367,6 @@ body{transition:background-color .3s,color .3s}
         <button class="cal-nav ar" onclick="changeMonth(1)" aria-label="Siguiente" title="Siguiente">›</button>
       </div>
       <div class="cal-r">
-        <div class="export-wrap" id="cal-holiday-btn-wrap" style="display:none">
-          <button class="btn bb" onclick="openAddHoliday()">📌 Añadir festivo</button>
-        </div>
         <div class="cal-flt">
           <select id="cal-dept-filter" onchange="onCalDeptChange()" aria-label="Departamento" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none">
             <option value="">Todos los departamentos</option>
@@ -500,7 +496,7 @@ body{transition:background-color .3s,color .3s}
 <!-- ══ OVERLAY: PETICIÓN (requiere aprobación) ══ -->
 <div class="overlay" id="pet-overlay">
   <div class="mbox">
-    <h3>🙋 Pedir vacaciones / días</h3>
+    <h3>➕ Nueva solicitud</h3>
     <p style="font-size:12px;color:var(--muted);margin-top:2px">La petición quedará <b>pendiente</b> hasta que un administrador la apruebe; entonces se añadirá al calendario.</p>
     <div style="display:flex;flex-direction:column;gap:13px;margin-top:14px">
       <div class="fg"><label>Tipo</label>
@@ -585,6 +581,7 @@ body{transition:background-color .3s,color .3s}
       <button class="aj-tab" data-t="dep">🏢 Departamentos</button>
       <button class="aj-tab" data-t="emp">👥 Empleados</button>
       <button class="aj-tab" data-t="sol">📝 Solicitudes</button>
+      <button class="aj-tab" data-t="cup">🧮 Cupos anuales</button>
     </div>
     <div id="aj-body" style="overflow:auto;flex:1;min-height:260px"></div>
   </div>
@@ -645,6 +642,11 @@ body{transition:background-color .3s,color .3s}
 <div id="toast"></div>
 <script>
 // ══════ CONFIG ══════
+const LS_CFG='epelsa_cal_cfg';
+function getCfg(){try{return JSON.parse(localStorage.getItem(LS_CFG)||'{}')||{};}catch{return{};}}
+function defVac(){const v=parseFloat(getCfg().vac);return v>=0?v:22;}
+function defAsunto(){const v=parseFloat(getCfg().asunto);return v>=0?v:22.5;}
+function defMedica(){const v=parseFloat(getCfg().medica);return v>=0?v:16;}
 const LS_USERS='epelsa_cal_users', LS_EVENTS='epelsa_cal_events', PIN_KEY='epelsa_cal_pin', LS_HOLIDAYS='epelsa_cal_holidays', _SB_CFG_K='epelsa_cal_sbcfg';
 const _SB_STATIC_URL = PortalAuth.CFG.url;
 const _SB_STATIC_KEY = PortalAuth.CFG.key;
@@ -1186,9 +1188,9 @@ function renderSolicitudes(){
     const vacUsed=calcVacDays(u.id,year);
     const asuntoUsed=calcAsuntoHours(u.id,year);
     const medicaUsed=calcMedicaHours(u.id,year);
-    const vacTotal=u.vacDays||22;
-    const asuntoTotal=u.asuntoHours||180;
-    const medicaTotal=u.medicaHours||16;
+    const vacTotal=u.vacDays||defVac();
+    const asuntoTotal=u.asuntoHours||defAsunto();
+    const medicaTotal=u.medicaHours||defMedica();
 
     const rows=uEvs.length===0
       ?`<div style="color:var(--muted);font-size:13px;padding:8px 2px">Sin solicitudes en ${year}.</div>`
@@ -1270,17 +1272,17 @@ function renderSummary(){
     const vacUsed=calcVacDays(u.id,year);
     const asuntoUsed=calcAsuntoHours(u.id,year);
     const medicaUsed=calcMedicaHours(u.id,year);
-    const asuntoTotal=u.asuntoHours||180;
+    const asuntoTotal=u.asuntoHours||defAsunto();
     return `<div class="sol-card" style="margin-bottom:16px">
       <div class="sol-card-head">
         <span class="color-dot" style="background:${u.color};width:16px;height:16px"></span>
         <span style="font-weight:700;font-size:15px">${esc(u.name)}</span>
         <span style="font-size:12px;color:var(--muted)">${esc(u.dept)}</span>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
-          ${pillHtml('🏖️',vacUsed,u.vacDays||22,'días','vacaciones')}
+          ${pillHtml('🏖️',vacUsed,u.vacDays||defVac(),'días','vacaciones')}
           ${carryPillHtml(u.id,year)}
           ${pillHtml('🕐',asuntoUsed,asuntoTotal,'h','asunto')}
-          ${pillHtml('🩺',medicaUsed,u.medicaHours||16,'h','medica')}
+          ${pillHtml('🩺',medicaUsed,u.medicaHours||defMedica(),'h','medica')}
         </div>
       </div>
       <div class="sol-card-body" style="padding:0">
@@ -1311,7 +1313,7 @@ function vacStartYear(u,events){
 //  carryUsed: sobrantes recibidos que se han gastado · over: exceso sobre el cupo
 function vacBalances(userId,lastYear,events=getEvents()){
   const u=getUsers().find(x=>x.id===userId);
-  const total=u?.vacDays||22;
+  const total=u?.vacDays||defVac();
   const evs=events.filter(e=>e.userId===userId&&e.type==='vacaciones'&&e.start);
   const first=vacStartYear(u,evs);
   const daysBetween=(from,to)=>evs.reduce((a,e)=>{
@@ -1426,11 +1428,11 @@ function refreshHourChips(){
   let used, total;
   if(type==='medica'){
     used=calcMedicaHours(userId,year);
-    total=u?.medicaHours||16;
+    total=u?.medicaHours||defMedica();
     if(_editEventId){const ev=getEvents().find(e=>e.id===_editEventId);if(ev&&ev.type==='medica')used=Math.max(0,used-(parseFloat(ev.hours)||1));}
   } else {
     used=calcAsuntoHours(userId,year);
-    total=u?.asuntoHours||180;
+    total=u?.asuntoHours||defAsunto();
     if(_editEventId){const ev=getEvents().find(e=>e.id===_editEventId);if(ev&&ev.type==='asunto')used=Math.max(0,used-(parseFloat(ev.hours)||1));}
   }
   const remaining=Math.max(0,total-used);
@@ -1479,7 +1481,7 @@ function saveEvent(){
   // Check limit for hours types
   if(type==='asunto'||type==='medica'){
     let used=type==='medica'?calcMedicaHours(userId,year):calcAsuntoHours(userId,year);
-    const total=type==='medica'?(u?.medicaHours||16):(u?.asuntoHours||180);
+    const total=type==='medica'?(u?.medicaHours||defMedica()):(u?.asuntoHours||defAsunto());
     if(_editEventId){const ev=getEvents().find(e=>e.id===_editEventId);if(ev&&ev.type===type)used=Math.max(0,used-(parseFloat(ev.hours)||1));}
     if(used+hours>total){
       showToast(`Superarías el límite de ${total}h. Quedan ${Math.max(0,total-used).toFixed(1)}h disponibles.`,'err');
@@ -1525,9 +1527,9 @@ function openAddUser(){
   document.getElementById('usr-name').value='';
   document.getElementById('usr-email').value='';
   document.getElementById('usr-dept').selectedIndex=0;
-  document.getElementById('usr-vac').value='22';
-  document.getElementById('usr-asunto').value='22.5';
-  document.getElementById('usr-medica').value='16';
+  document.getElementById('usr-vac').value=defVac();
+  document.getElementById('usr-asunto').value=defAsunto();
+  document.getElementById('usr-medica').value=defMedica();
   document.getElementById('usr-year').value=new Date().getFullYear();
   renderColorPick(USER_COLORS[getUsers().length%USER_COLORS.length]);
   document.getElementById('user-overlay').classList.add('open');
@@ -1540,9 +1542,9 @@ function editUser(id){
   document.getElementById('usr-name').value=u.name||'';
   document.getElementById('usr-email').value=u.email||'';
   document.getElementById('usr-dept').value=u.dept||'Soporte';
-  document.getElementById('usr-vac').value=u.vacDays||22;
-  document.getElementById('usr-asunto').value=u.asuntoHours||180;
-  document.getElementById('usr-medica').value=u.medicaHours||16;
+  document.getElementById('usr-vac').value=u.vacDays||defVac();
+  document.getElementById('usr-asunto').value=u.asuntoHours||defAsunto();
+  document.getElementById('usr-medica').value=u.medicaHours||defMedica();
   document.getElementById('usr-year').value=u.year||new Date().getFullYear();
   renderColorPick(u.color||USER_COLORS[0]);
   document.getElementById('user-overlay').classList.add('open');
@@ -1575,9 +1577,9 @@ function saveUser(){
   const name=document.getElementById('usr-name').value.trim();
   const dept=document.getElementById('usr-dept').value;
   const email=document.getElementById('usr-email').value.trim();
-  const vacDays=parseFloat(document.getElementById('usr-vac').value)||22;
-  const asuntoHours=parseFloat(document.getElementById('usr-asunto').value)||180;
-  const medicaHours=parseFloat(document.getElementById('usr-medica').value)||16;
+  const vacDays=parseFloat(document.getElementById('usr-vac').value)||defVac();
+  const asuntoHours=parseFloat(document.getElementById('usr-asunto').value)||defAsunto();
+  const medicaHours=parseFloat(document.getElementById('usr-medica').value)||defMedica();
   const year=parseInt(document.getElementById('usr-year').value)||new Date().getFullYear();
   const color=getSelectedColor();
   if(!name){showToast('El nombre es obligatorio','err');return;}
@@ -1617,9 +1619,9 @@ function renderUsers(){
     <td class="u-name" style="font-weight:600">${esc(u.name)}</td>
     <td data-l="Departamento" style="color:var(--muted)">${esc(u.dept)}</td>
     <td data-l="Email" class="u-mail" style="color:var(--muted)">${esc(u.email||'—')}</td>
-    <td data-l="Vacaciones (días)" style="text-align:center">${u.vacDays||22}</td>
-    <td data-l="Asuntos propios (h)" style="text-align:center">${u.asuntoHours||180}</td>
-    <td data-l="Cita médica (h)" style="text-align:center">${u.medicaHours||16}</td>
+    <td data-l="Vacaciones (días)" style="text-align:center">${u.vacDays||defVac()}</td>
+    <td data-l="Asuntos propios (h)" style="text-align:center">${u.asuntoHours||defAsunto()}</td>
+    <td data-l="Cita médica (h)" style="text-align:center">${u.medicaHours||defMedica()}</td>
     <td data-l="Año" style="text-align:center">${u.year||new Date().getFullYear()}</td>
     ${_editMode?`<td class="u-act"><button class="btn bo bs" onclick="editUser('${u.id}')">✏️ Editar</button></td>`:''}
   </tr>`).join('');
@@ -1695,7 +1697,6 @@ function enterEditMode(){
   _editMode=true;localStorage.setItem('cal_edit_mode','1');
   updateAuthUI();applyEditModeStyle();
   document.getElementById('edit-mode-banner').style.display='flex';
-  document.getElementById('cal-holiday-btn-wrap').style.display='inline-flex';
   document.getElementById('add-user-btn').style.display='inline-flex';
   document.getElementById('user-actions-th').style.display='';
   if(_currentView==='s'){renderSolicitudes();renderPeticiones();}
@@ -1706,7 +1707,6 @@ function exitEditMode(){
   _editMode=false;localStorage.removeItem('cal_edit_mode');localStorage.removeItem('cal_auth');
   applyEditModeStyle();updateAuthUI();
   document.getElementById('edit-mode-banner').style.display='none';
-  document.getElementById('cal-holiday-btn-wrap').style.display='none';
   document.getElementById('add-user-btn').style.display='none';
   document.getElementById('user-actions-th').style.display='none';
   showToast('Modo edición desactivado','info');
@@ -1776,7 +1776,7 @@ async function sbInit(){
   if(!_sbUrl||!_sbKey){sbSetDot('off');return;}
   sbSetDot('sync');
   try{
-    var r=await fetch(_sbUrl+'/rest/v1/epelsa_data?key=in.(epelsa_cal_users,epelsa_cal_events,epelsa_cal_holidays,epelsa_cal_pin)&select=key,value',
+    var r=await fetch(_sbUrl+'/rest/v1/epelsa_data?key=in.(epelsa_cal_users,epelsa_cal_events,epelsa_cal_holidays,epelsa_cal_cfg,epelsa_cal_pin)&select=key,value',
       {headers:{apikey:_sbKey,Authorization:'Bearer '+_sbKey}});
     if(!r.ok){sbSetDot('err');return;}
     var data=await r.json();
@@ -1795,7 +1795,7 @@ async function sbSync(){
   sbSetDot('sync');
   let ok=true;
   const pin=localStorage.getItem(PIN_KEY)||'1234';
-  const keys=[{k:LS_USERS,v:JSON.parse(localStorage.getItem(LS_USERS)||'[]')},{k:LS_EVENTS,v:JSON.parse(localStorage.getItem(LS_EVENTS)||'[]')},{k:LS_HOLIDAYS,v:JSON.parse(localStorage.getItem(LS_HOLIDAYS)||'[]')},{k:PIN_KEY,v:pin}];
+  const keys=[{k:LS_USERS,v:JSON.parse(localStorage.getItem(LS_USERS)||'[]')},{k:LS_EVENTS,v:JSON.parse(localStorage.getItem(LS_EVENTS)||'[]')},{k:LS_HOLIDAYS,v:JSON.parse(localStorage.getItem(LS_HOLIDAYS)||'[]')},{k:LS_CFG,v:getCfg()},{k:PIN_KEY,v:pin}];
   for(var item of keys){
     try{
       var r=await fetch(_sbUrl+'/rest/v1/epelsa_data',{
@@ -1875,7 +1875,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
   if(localStorage.getItem('cal_edit_mode')==='1'){
     _editMode=true;applyEditModeStyle();
     document.getElementById('edit-mode-banner').style.display='flex';
-    document.getElementById('cal-holiday-btn-wrap').style.display='inline-flex';
   }
   updateAuthUI();
   await sbInit();
@@ -1929,6 +1928,10 @@ function petTypeChange(){
   const t=document.getElementById('pet-type').value;
   document.getElementById('pet-end-wrap').style.display=t==='vacaciones'?'':'none';
   document.getElementById('pet-hours-wrap').style.display=t==='vacaciones'?'none':'';
+}
+function nuevaSolicitud(){
+  const r=(window.__portalMeData||{}).role;
+  if(r==='owner'||r==='admin')openAddEvent();else openPeticion();
 }
 function openPeticion(){
   document.getElementById('pet-type').value='vacaciones';
@@ -2007,7 +2010,7 @@ async function empSync(){
       if(!u.email&&p.email){u.email=p.email;changed=true;}
     }else{
       const col=(typeof USER_COLORS!=='undefined'&&USER_COLORS.length)?USER_COLORS[all.length%USER_COLORS.length]:'#3b82f6';
-      all.push({id:uid(),uid:p.id,name,dept:p.departamento,email:p.email,vacDays:22,asuntoHours:22.5,medicaHours:16,year:yr,color:col,created:today()});
+      all.push({id:uid(),uid:p.id,name,dept:p.departamento,email:p.email,vacDays:defVac(),asuntoHours:defAsunto(),medicaHours:defMedica(),year:yr,color:col,created:today()});
       changed=true;added++;
     }
   });
@@ -2043,6 +2046,7 @@ async function ajRender(){
   if(_ajTab==='fest')body.innerHTML=ajFest();
   else if(_ajTab==='emp')body.innerHTML=ajEmp();
   else if(_ajTab==='sol')body.innerHTML=ajSol();
+  else if(_ajTab==='cup')body.innerHTML=ajCup();
   else{
     body.innerHTML='<div class="aj-note">Cargando…</div>';
     if(!_ajProfs){try{_ajProfs=await _PA().rest('profiles?select=departamento&status=eq.approved')||[];}catch(e){_ajProfs=[];}}
@@ -2094,6 +2098,28 @@ function ajDelDep(n,c){
     try{await _PA().rest('cal_departamentos?nombre=eq.'+encodeURIComponent(n),{method:'DELETE'});await loadDepts();ajLog('Departamento eliminado',n);showToast('Departamento eliminado');ajRefreshAll();ajRender();}
     catch(e){showToast(e.message||'Error','err');}
   });
+}
+// ── Cupos anuales
+function ajCup(){
+  const inp=(id,v,st)=>`<input id="${id}" type="number" min="0" max="500" step="${st}" value="${v}" style="width:110px">`;
+  return `<div class="aj-note">Totales por empleado y año. Se usan para los empleados nuevos y cuando a alguien no se le ha indicado un valor propio.</div>
+  <div class="aj-row"><label style="width:230px">🏖️ Vacaciones (días)</label>${inp('aj-vac',defVac(),1)}</div>
+  <div class="aj-row"><label style="width:230px">🕐 Asuntos propios (horas)</label>${inp('aj-asu',defAsunto(),0.5)}</div>
+  <div class="aj-row"><label style="width:230px">🩺 Cita médica (horas)</label>${inp('aj-med',defMedica(),0.5)}</div>
+  <div class="aj-row"><label><input type="checkbox" id="aj-cup-all" checked> Aplicar también a todos los empleados actuales</label></div>
+  <div class="aj-row"><button class="mconfirm green" onclick="ajSaveCup()">💾 Guardar cupos</button></div>
+  <div class="aj-note">Si no marcas la casilla, los empleados actuales conservan sus valores (se pueden ajustar uno a uno en Usuarios).</div>`;
+}
+function ajSaveCup(){
+  const v=id=>parseFloat(document.getElementById(id).value);
+  const vac=v('aj-vac'),asunto=v('aj-asu'),medica=v('aj-med');
+  if([vac,asunto,medica].some(x=>!(x>=0&&x<=500))){showToast('Revisa los valores (0 a 500)','err');return;}
+  localStorage.setItem(LS_CFG,JSON.stringify({vac,asunto,medica}));
+  let n=0;
+  if(document.getElementById('aj-cup-all').checked){const all=getUsersRaw();all.forEach(u=>{u.vacDays=vac;u.asuntoHours=asunto;u.medicaHours=medica;n++;});saveUsers(all);}
+  else sbSync();
+  ajLog('Cupos anuales modificados','vacaciones '+vac+' d · asuntos '+asunto+' h · médica '+medica+' h'+(n?' · aplicado a '+n+' empleados':''));
+  showToast('Cupos guardados ✓'+(n?' ('+n+' empleados)':''));ajRefreshAll();
 }
 // ── Empleados
 function ajEmp(){
