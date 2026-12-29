@@ -4,18 +4,325 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentación · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-28g">
+<link rel="stylesheet" href="portal.css?v=2026-12-29a">
+<style>
+.dtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.crumbs{flex:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted);min-width:0}
+.crumbs a{color:var(--blue);font-weight:600;cursor:pointer}.crumbs a:hover{text-decoration:underline}.crumbs b{color:var(--txt)}
+.dq{padding:9px 14px 9px 36px;border:1px solid var(--bdr);border-radius:22px;background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") 12px center no-repeat;color:var(--txt);outline:0;width:min(320px,100%);font-size:14px}
+.dq:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(var(--rgb),.14)}
+.dt{display:flex;gap:22px;align-items:stretch;min-height:520px}
+.dc{background:var(--surf);border:1px solid var(--bdr);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh);transition:flex-basis .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),opacity .3s;min-width:0;animation:dcin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dcin{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.dc1{flex:0 0 250px}.dc2{flex:0 0 170px}.dc3{flex:1 1 0}
+.dt.view .dc1{flex-basis:64px}.dt.view .dc2{flex-basis:104px}.dt.view .dc2 .yr{font-size:19px}.dt.view .dc2 .cnt{display:none}.dt.view .dc2 .it{justify-content:center}.dt.view .dc3{flex:0 0 330px}
+.dt.view .dc1 .it .tx,.dt.view .dc1 .dh span{display:none}.dt.view .dc1 .it{justify-content:center;padding:10px 4px}
+.dt.view .dc1 .dh button{display:none}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:2px 4px 6px;border-bottom:1px solid var(--bdr)}
+.dh button{text-transform:none;letter-spacing:0}
+.dl{display:flex;flex-direction:column;gap:7px;overflow:auto;flex:1;padding:2px}
+.it{position:relative;display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid var(--bdr);border-radius:13px;background:var(--surf);cursor:pointer;text-align:left;color:var(--txt);width:100%;
+  transition:transform .2s,box-shadow .2s,border-color .2s,background .2s;animation:dcin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.it:hover{transform:translateX(4px);border-color:var(--blue);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.it.on{background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(var(--rgb),.35)}
+.it.on .sub{color:rgba(255,255,255,.8)}
+.dc1 .it.on::after,.dc2 .it.on::after{content:'';position:absolute;left:100%;top:50%;width:23px;height:3px;background:var(--blue);border-radius:2px;transform-origin:left;animation:ln .35s ease both}
+@keyframes ln{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:var(--blight);color:var(--blue)}
+.it.on .ic{background:rgba(255,255,255,.2);color:#fff}
+.tx{min-width:0;flex:1}.tx b{display:block;font-size:14.5px;line-height:1.25}.sub{font-size:12px;color:var(--muted)}
+.yr{font:800 24px Inter,system-ui,sans-serif;letter-spacing:-.5px}
+.cnt{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--blight);color:var(--blue)}
+.it.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.dc2 .it{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:4px 11px;border-radius:20px;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font-size:12px;cursor:pointer}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.doc{cursor:pointer}.doc .tx b{font-size:14px;word-break:break-word}
+.doc .acts{display:flex;gap:4px;opacity:0;transition:opacity .2s}.doc:hover .acts,.doc.on .acts,.doc:focus-within .acts{opacity:1}
+@media(hover:none){.doc .acts{opacity:1}}
+.acts button{border:1px solid var(--bdr);background:var(--surf);color:var(--txt);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:14px}.acts button:hover{border-color:var(--blue)}
+.fi{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;letter-spacing:.3px}
+.dv{flex:1 1 0;min-width:0;display:none;flex-direction:column;background:var(--surf);border:1px solid var(--bdr);border-radius:18px;box-shadow:var(--sh);overflow:hidden;animation:dcin .45s cubic-bezier(.2,.8,.2,1) both}
+.dt.view .dv{display:flex}
+.dvh{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.dvh .tx{flex:1;min-width:160px}
+.dvb{flex:1;min-height:460px;position:relative;background:var(--bg)}.dvb iframe,.dvb img{position:absolute;inset:0;width:100%;height:100%;border:0}.dvb img{object-fit:contain;background:#fff}
+.dvx{display:grid;place-items:center;height:100%;text-align:center;padding:30px;color:var(--muted)}
+.empty2{display:grid;place-items:center;text-align:center;color:var(--muted);padding:36px 14px;font-size:13.5px;flex:1}
+.empty2 .big{font-size:42px;margin-bottom:8px;opacity:.7}
+.spin{width:30px;height:30px;border:3px solid var(--bdr);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;margin:auto}@keyframes sp{to{transform:rotate(360deg)}}
+.dtb{display:none}
+@media(max-width:900px){
+  .dtop{flex-direction:column;align-items:stretch}.crumbs{flex:none}.crumbs>*{white-space:nowrap}.dq{width:100%}
+  .dt{display:block;min-height:0}.dc,.dv{display:none;margin-bottom:12px}
+  .dt.l1 .dc1,.dt.l2 .dc2,.dt.l3 .dc3{display:flex;flex:none;width:100%}
+  .dt.view .dc3{display:none}.dt.view .dv{display:flex;position:fixed;inset:0;z-index:250;border-radius:0}
+  .dt.view .dvb{min-height:0}
+  .doc .acts{opacity:1}.dc .it.on::after{display:none}
+}
+</style>
 </head>
 <body>
 <header id="hdr"></header>
-<main class="wrap"></main>
+<main class="wrap">
+  <div class="dtop">
+    <div class="crumbs" id="crumbs"></div>
+    <input class="dq" id="q" type="search" placeholder="Buscar en toda la documentación…" aria-label="Buscar">
+  </div>
+  <div class="dt l1" id="dt">
+    <section class="dc dc1"><div class="dh"><span>Modelos</span><button class="btn sm" id="b-mod" style="display:none" title="Añadir o renombrar modelos">⚙</button></div><div class="dl" id="l-mod"></div></section>
+    <section class="dc dc2"><div class="dh"><span>Años</span></div><div class="dl" id="l-yr"></div></section>
+    <section class="dc dc3"><div class="dh"><span id="h-doc">Documentos</span><button class="btn sm pri" id="b-up" style="display:none">⬆ Subir</button></div><div class="chips" id="chips"></div><div class="dl" id="l-doc"></div></section>
+    <section class="dv" id="dv">
+      <div class="dvh"><div class="fi" id="v-ic">PDF</div><div class="tx"><b id="v-t"></b><span class="sub" id="v-m"></span></div>
+        <button class="btn sm" id="v-dl">⬇ Descargar</button><button class="btn sm" id="v-nw">↗ Abrir aparte</button><button class="btn sm" id="v-x" aria-label="Cerrar">✕</button></div>
+      <div class="dvb" id="v-b"></div>
+    </section>
+  </div>
+</main>
+
+<div class="ov" id="d-ov"><div class="mb"><h2 id="d-h"></h2><form id="d-f" class="fgrid">
+  <div class="fg full"><label>Título *</label><input id="f-t" required minlength="3" maxlength="200" placeholder="Ej: Manual de usuario"></div>
+  <div class="fg"><label>Modelo *</label><select id="f-m" required></select></div>
+  <div class="fg"><label>Año *</label><select id="f-y" required></select></div>
+  <div class="fg"><label>Tipo *</label><select id="f-c" required></select></div>
+  <div class="fg"><label>Idioma</label><input id="f-i" maxlength="30" list="d-idm" placeholder="Español"><datalist id="d-idm"><option>Español</option><option>English</option><option>Français</option><option>Português</option><option>Deutsch</option></datalist></div>
+  <div class="fg full"><label>Descripción / notas</label><textarea id="f-d" maxlength="2000" style="min-height:64px"></textarea></div>
+  <div class="fg full" id="f-fw"><label>Archivo * <span style="text-transform:none;font-weight:400">(PDF, imágenes u otros; máx. 50 MB)</span></label><input type="file" id="f-file"></div>
+  <label class="full" style="display:flex;gap:7px;align-items:center;font-size:13px"><input type="checkbox" id="f-p"> 🔒 Solo personal de Soporte (los distribuidores no lo ven)</label>
+  <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="PortalUI.closeOv('d-ov')">Cancelar</button><button class="btn pri" id="f-ok">Guardar</button></div>
+</form></div></div>
+
+<div class="ov" id="m-ov"><div class="mb" style="max-width:520px"><h2>⚙ Modelos</h2>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><input id="m-new" maxlength="120" placeholder="Nuevo modelo…" style="flex:1;padding:9px 11px;border:1px solid var(--bdr);border-radius:9px;background:var(--surf);color:var(--txt)"><button class="btn pri" id="m-add">➕ Añadir</button></div>
+  <div id="m-list" style="display:flex;flex-direction:column;gap:6px"></div>
+  <p class="sub" style="margin-top:10px">Los administradores añaden y renombran. Solo el administrador principal elimina, y solo modelos sin documentos.</p>
+  <div style="text-align:right;margin-top:10px"><button class="btn" onclick="PortalUI.closeOv('m-ov')">Cerrar</button></div></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-28g"></script>
-<script src="portal-ui.js?v=2026-12-28g"></script>
-<script src="portal-repo.js?v=2026-12-28g"></script>
+<script src="portal-roles.js?v=2026-12-29a"></script>
+<script src="portal-ui.js?v=2026-12-29a"></script>
 <script>
-PortalRepo.init({"seccion": "documentacion", "sub": "Manuales, guías y fichas técnicas", "icon": "📚", "cats": ["Manual", "Guía rápida", "Ficha técnica", "Certificado / declaración", "Otros"], "needModelo": false, "needVersion": false, "verEj": "Ej. v2.1 / Rev. B", "group": false, "subir": "Subir documento", "aviso": "Ya puedes consultar y descargar documentos; el repositorio se irá completando.", "vacio": "Todavía no hay documentos publicados."});
+(async function(){
+var A=PortalAuth,U=PortalUI,R=PortalRoles,esc=U.esc,$=function(id){return document.getElementById(id);};
+var BUCKET='repositorio',SEC='documentacion',MAXB=50*1024*1024;
+var TIPOS=['Manual','Guía rápida','Ficha técnica','Certificado / declaración','Otros'];
+var me=await A.guard({roles:R.ALL});
+U.header({title:'GRUPO EPELSA',sub:'Manuales, guías y fichas técnicas',icon:'📚',me:me,back:true});
+var canUp=R.canEdit(me),owner=R.isOwner(me);
+var rows=[],models=[],sel={m:null,y:null,d:null,c:'',q:''},editing=null,blobUrl=null,curDoc=null;
+var GEN='__gen';
+var fsize=function(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';};
+var uuid=function(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);};
+var ext=function(n){return(String(n).split('.').pop()||'').toLowerCase();};
+var kind=function(r){var e=ext(r.nombre);return e==='pdf'?'pdf':/^(png|jpe?g|gif|webp|bmp|svg)$/.test(e)?'img':'file';};
+var BADGE=function(r){var e=ext(r.nombre),k=kind(r);var col=k==='pdf'?'#dc2626':k==='img'?'#7c3aed':/docx?|odt|rtf|txt/.test(e)?'#2563eb':/xlsx?|csv/.test(e)?'#16a34a':/zip|rar|7z|gz|tar/.test(e)?'#a16207':/exe|msi|bin|apk/.test(e)?'#475569':'#0891b2';
+  return '<div class="fi" style="background:'+col+'">'+esc((e||'FILE').slice(0,4).toUpperCase())+'</div>';};
+var yearOf=function(r){return r.anio||(r.fecha?+String(r.fecha).slice(0,4):new Date().getFullYear());};
+var modOf=function(r){return r.modelo||GEN;};
+var modName=function(m){return m===GEN?'Generales':m;};
+
+/* ── Storage ── */
+function sbH(t,x){return Object.assign({apikey:A.CFG.key,Authorization:'Bearer '+(t||A.CFG.key)},x||{});}
+async function upload(path,file){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:sbH(t,{'Content-Type':file.type||'application/octet-stream','x-upsert':'false'}),body:file});
+  if(!r.ok){var m='';try{m=(await r.json()).message;}catch(e){}throw new Error(m||('Error '+r.status+' al subir el archivo'));}}
+async function signed(path,name){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/sign/'+BUCKET+'/'+path,{method:'POST',headers:sbH(t,{'Content-Type':'application/json'}),body:JSON.stringify({expiresIn:120})});
+  var j=await r.json();if(!r.ok||!j.signedURL)throw new Error(j.message||'No se pudo generar el enlace');
+  return A.CFG.url+'/storage/v1'+j.signedURL+(name?'&download='+encodeURIComponent(name):'');}
+async function removeFile(path){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/'+BUCKET+'/'+path,{method:'DELETE',headers:sbH(t)});
+  if(!r.ok){var m='';try{m=(await r.json()).message;}catch(e){}throw new Error(m||('Error '+r.status+' al borrar el archivo'));}}
+
+/* ── Datos ── */
+async function load(){
+  try{rows=await A.rest('repo_items?seccion=eq.'+SEC+'&select=*&order=fecha.desc')||[];}
+  catch(e){rows=[];U.toast('No se pudo cargar: '+e.message,'err');}
+  try{var m=await A.rest('doc_modelos?select=nombre&order=orden.asc,nombre.asc');models=(m||[]).map(function(x){return x.nombre;});}
+  catch(e){models=['TouchScale','TouchScale L','TouchScale XS'];U.toast('Ejecuta supabase_documentacion.sql para poder gestionar los modelos','err');}
+  rows.forEach(function(r){if(r.modelo&&models.indexOf(r.modelo)<0)models.push(r.modelo);});
+}
+function allMods(){var l=models.slice();if(rows.some(function(r){return !r.modelo;}))l.push(GEN);return l;}
+function docsOf(m,y){return rows.filter(function(r){return modOf(r)===m&&(y==null||yearOf(r)===y);});}
+function yearsOf(m){var s={};docsOf(m).forEach(function(r){s[yearOf(r)]=1;});return Object.keys(s).map(Number).sort(function(a,b){return b-a;});}
+
+/* ── Navegación / hash ── */
+function toHash(){var p=[];if(sel.m)p.push('m='+encodeURIComponent(sel.m));if(sel.y)p.push('y='+sel.y);if(sel.d)p.push('d='+sel.d);history.replaceState(null,'','#'+p.join('&'));}
+function fromHash(){var h=new URLSearchParams(location.hash.slice(1));sel.m=h.get('m');sel.y=h.get('y')?+h.get('y'):null;sel.d=h.get('d')?+h.get('d'):null;}
+function level(){return sel.q?3:!sel.m?1:!sel.y?2:3;}
+function pickM(m){sel.m=m;sel.y=null;sel.d=null;sel.c='';var ys=yearsOf(m);if(ys.length&&window.innerWidth>900)sel.y=ys[0];closeViewer(true);toHash();render();}
+function pickY(y){sel.y=y;sel.d=null;sel.c='';closeViewer(true);toHash();render();}
+
+function render(){
+  var q=sel.q;
+  var dt=$('dt');dt.className='dt l'+level()+(sel.d?' view':'');
+  // Crumbs
+  var cr='<a data-go="0">📚 Documentación</a>';
+  if(q)cr+=' › <b>Búsqueda: «'+esc(q)+'»</b>';
+  else{if(sel.m)cr+=' › '+(sel.y?'<a data-go="1">':'<b>')+esc(modName(sel.m))+(sel.y?'</a>':'</b>');if(sel.y)cr+=' › '+(sel.d?'<a data-go="2">':'<b>')+sel.y+(sel.d?'</a>':'</b>');}
+  $('crumbs').innerHTML=cr;
+  // Modelos
+  var ms=allMods();
+  $('l-mod').innerHTML=ms.length?ms.map(function(m,i){var n=docsOf(m).length;
+    return '<button class="it'+(m===sel.m&&!q?' on':'')+'" style="--i:'+i+'" data-m="'+esc(m)+'" title="'+esc(modName(m))+'"><div class="ic">'+(m===GEN?'🌐':'🖥️')+'</div><div class="tx"><b>'+esc(modName(m))+'</b><span class="sub">'+n+' documento'+(n===1?'':'s')+'</span></div></button>';}).join(''):'<div class="empty2"><div><div class="big">📂</div>Aún no hay modelos.</div></div>';
+  // Años
+  var ys=sel.m?yearsOf(sel.m):[];
+  $('l-yr').innerHTML=!sel.m?'<div class="empty2"><div><div class="big">👈</div>Elige un modelo</div></div>':
+    ys.length?ys.map(function(y,i){var n=docsOf(sel.m,y).length;return '<button class="it'+(y===sel.y&&!q?' on':'')+'" style="--i:'+i+'" data-y="'+y+'"><span class="yr">'+y+'</span><span class="cnt">'+n+'</span></button>';}).join(''):'<div class="empty2"><div><div class="big">🗂️</div>Sin documentos todavía'+(canUp?'.<br>Usa «Subir» para añadir el primero.':'.')+'</div></div>';
+  // Documentos
+  var list;
+  if(q){var t=q.toLowerCase();list=rows.filter(function(r){return [r.titulo,r.descripcion,r.modelo,r.categoria,r.nombre,r.idioma,yearOf(r)].some(function(f){return String(f||'').toLowerCase().indexOf(t)>=0;});});
+    $('h-doc').textContent='Resultados · '+list.length;}
+  else if(sel.m&&sel.y){list=docsOf(sel.m,sel.y);$('h-doc').textContent=modName(sel.m)+' · '+sel.y;}
+  else{list=[];$('h-doc').textContent='Documentos';}
+  var cats=[];list.forEach(function(r){var c=r.categoria||'Otros';if(cats.indexOf(c)<0)cats.push(c);});
+  if(sel.c&&cats.indexOf(sel.c)<0)sel.c='';
+  $('chips').innerHTML=cats.length>1?'<span class="chip'+(sel.c?'':' on')+'" data-c="">Todos</span>'+cats.map(function(c){return '<span class="chip'+(sel.c===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</span>';}).join(''):'';
+  if(sel.c)list=list.filter(function(r){return(r.categoria||'Otros')===sel.c;});
+  list.sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id;});
+  $('l-doc').innerHTML=(q||(sel.m&&sel.y))?(list.length?list.map(function(r,i){
+    return '<div class="it doc'+(r.id===sel.d?' on':'')+'" style="--i:'+i+'" data-d="'+r.id+'" tabindex="0">'+BADGE(r)+
+      '<div class="tx"><b>'+esc(r.titulo)+(r.solo_personal?' <span class="badge b-amb" title="Los distribuidores no lo ven">🔒</span>':'')+'</b><span class="sub">'+esc(r.categoria||'Otros')+(q?' · '+esc(modName(modOf(r)))+' '+yearOf(r):'')+' · '+fsize(r.size)+' · '+U.fmtDate(r.fecha)+'</span></div>'+
+      '<div class="acts"><button data-dl="'+r.id+'" title="Descargar">⬇</button>'+(canUp?'<button data-ed="'+r.id+'" title="Editar">✏️</button>':'')+(owner?'<button data-rm="'+r.id+'" title="Eliminar">🗑️</button>':'')+'</div></div>';}).join(''):
+    '<div class="empty2"><div><div class="big">🔎</div>'+(q?'Nada coincide con la búsqueda.':'No hay documentos de este tipo.')+'</div></div>'):
+    '<div class="empty2"><div><div class="big">👈</div>'+(sel.m?'Elige un año':'Elige un modelo y un año')+'</div></div>';
+  $('b-up').style.display=canUp?'':'none';$('b-mod').style.display=canUp?'':'none';
+}
+
+/* ── Visor ── */
+function closeViewer(keepSel){
+  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}curDoc=null;$('v-b').innerHTML='';
+  if(!keepSel){sel.d=null;toHash();render();}else sel.d=null;
+}
+async function openDoc(id){
+  var r=rows.find(function(x){return x.id===id;});if(!r)return;
+  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}
+  sel.d=id;curDoc=r;toHash();render();
+  $('v-t').textContent=r.titulo;$('v-m').textContent=modName(modOf(r))+' · '+yearOf(r)+' · '+r.nombre+' · '+fsize(r.size);
+  $('v-ic').outerHTML=BADGE(r).replace('class="fi"','class="fi" id="v-ic"');
+  var k=kind(r),b=$('v-b');
+  $('v-nw').style.display=k==='file'?'none':'';
+  if(k==='file'){b.innerHTML='<div class="dvx"><div><div style="font-size:54px">'+(ext(r.nombre)==='zip'?'🗜️':'📦')+'</div><p style="margin:10px 0 16px">Este tipo de archivo no se puede mostrar aquí.</p><button class="btn pri" id="v-dl2">⬇ Descargar '+esc(r.nombre)+'</button></div></div>';$('v-dl2').onclick=download;return;}
+  b.innerHTML='<div class="spin"></div>';
+  try{
+    var url=await signed(r.path);var resp=await fetch(url);if(!resp.ok)throw new Error('No se pudo descargar el archivo ('+resp.status+')');
+    var blob=await resp.blob();if(curDoc!==r)return;
+    blob=new Blob([blob],{type:k==='pdf'?'application/pdf':(r.mime||blob.type||'image/*')});
+    blobUrl=URL.createObjectURL(blob);
+    b.innerHTML=k==='pdf'?'<iframe title="'+esc(r.titulo)+'" src="'+blobUrl+'"></iframe>':'<img alt="'+esc(r.titulo)+'" src="'+blobUrl+'">';
+  }catch(e){if(curDoc===r)b.innerHTML='<div class="dvx"><div><div style="font-size:46px">⚠️</div><p style="margin:10px 0 16px">'+esc(e.message)+'</p><button class="btn pri" id="v-dl2">⬇ Intentar descargar</button></div></div>';var x=$('v-dl2');if(x)x.onclick=download;}
+}
+async function download(){
+  var r=curDoc;if(!r)return;
+  try{var u=await signed(r.path,r.nombre);var a=document.createElement('a');a.href=u;a.download=r.nombre;document.body.appendChild(a);a.click();a.remove();}
+  catch(e){U.toast(e.message,'err');}
+}
+async function dlId(id){var r=rows.find(function(x){return x.id===id;});if(!r)return;var p=curDoc;curDoc=r;await download();curDoc=p;}
+
+/* ── Formulario ── */
+function fillForm(){
+  $('f-m').innerHTML=models.map(function(m){return '<option>'+esc(m)+'</option>';}).join('');
+  var cy=new Date().getFullYear(),o='';for(var y=cy+1;y>=2000;y--)o+='<option>'+y+'</option>';$('f-y').innerHTML=o;
+  $('f-c').innerHTML=TIPOS.map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+}
+function openForm(r,file){
+  editing=r||null;fillForm();$('d-h').textContent=r?'✏️ Editar documento':'⬆ Subir documento';$('d-f').reset();
+  $('f-fw').style.display=r?'none':'';
+  if(r){$('f-t').value=r.titulo;$('f-m').value=r.modelo||'';$('f-y').value=yearOf(r);$('f-c').value=TIPOS.indexOf(r.categoria)>=0?r.categoria:'Otros';$('f-i').value=r.idioma||'';$('f-d').value=r.descripcion||'';$('f-p').checked=!!r.solo_personal;
+    if(r.modelo&&models.indexOf(r.modelo)<0)$('f-m').add(new Option(r.modelo));if(!r.modelo)$('f-m').add(new Option('(General)',''),0),$('f-m').value='';}
+  else{if(sel.m&&sel.m!==GEN)$('f-m').value=sel.m;if(sel.y)$('f-y').value=sel.y;
+    if(file){var dt=new DataTransfer();dt.items.add(file);$('f-file').files=dt.files;$('f-t').value=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');}}
+  U.openOv('d-ov');
+}
+$('d-f').onsubmit=async function(e){
+  e.preventDefault();var b=$('f-ok');b.disabled=true;
+  try{
+    var y=+$('f-y').value;
+    var body={titulo:$('f-t').value.trim(),modelo:$('f-m').value||null,anio:y,categoria:$('f-c').value,idioma:$('f-i').value.trim()||null,descripcion:$('f-d').value.trim()||null,solo_personal:$('f-p').checked};
+    var nuevoId=null;
+    if(editing){await A.rest('repo_items?id=eq.'+editing.id,{method:'PATCH',body:body});R.log('Documentación','editar',{titulo:body.titulo});}
+    else{
+      if(!body.modelo)throw new Error('Elige el modelo');
+      var f=$('f-file').files[0];if(!f)throw new Error('Elige el archivo a subir');
+      if(f.size>MAXB)throw new Error('El archivo supera 50 MB');
+      var safe=f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-90);
+      var path=SEC+'/'+uuid()+'-'+safe;
+      U.toast('Subiendo '+f.name+'… ('+fsize(f.size)+')');
+      await upload(path,f);
+      try{var res=await A.rest('repo_items',{method:'POST',prefer:'return=representation',body:Object.assign(body,{seccion:SEC,fecha:(y===new Date().getFullYear()?new Date().toISOString().slice(0,10):y+'-01-01'),nombre:f.name.slice(0,200),mime:(f.type||'').slice(0,150)||null,size:f.size,path:path})});nuevoId=res&&res[0]&&res[0].id;}
+      catch(err){throw new Error('El archivo se subió pero no se pudo registrar: '+err.message+' (¿has ejecutado supabase_documentacion.sql?)');}
+      R.log('Documentación','subir',{titulo:body.titulo,archivo:f.name,modelo:body.modelo,anio:y});
+    }
+    U.closeOv('d-ov');var was=!!editing;await load();
+    if(body.modelo){sel.m=body.modelo;sel.y=y;sel.q='';$('q').value='';}
+    sel.d=null;closeViewer(true);toHash();render();U.toast(was?'Documento actualizado':'Documento subido','ok');
+  }catch(err){U.toast(err.message,'err');}finally{b.disabled=false;}
+};
+async function del(r){
+  if(!owner)return;
+  if(!confirm('¿Eliminar DEFINITIVAMENTE «'+r.titulo+'» ('+r.nombre+')?\nSe borrará el archivo. No se puede deshacer.'))return;
+  try{await removeFile(r.path);
+    var res=await A.rest('repo_items?id=eq.'+r.id,{method:'DELETE',prefer:'return=representation'});
+    if(!res||!res.length)throw new Error('No se pudo eliminar la ficha');
+    R.log('Documentación','eliminar',{titulo:r.titulo,archivo:r.nombre});
+    if(sel.d===r.id)closeViewer(true);await load();if(sel.m&&sel.y&&!docsOf(sel.m,sel.y).length)sel.y=null;toHash();render();U.toast('Eliminado','ok');}
+  catch(e){U.toast(e.message,'err');}
+}
+
+/* ── Modelos ── */
+function renderMods(){
+  $('m-list').innerHTML=models.map(function(m){var n=docsOf(m).length;
+    return '<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--bdr);border-radius:10px"><span style="flex:1"><b>'+esc(m)+'</b> <span class="sub">'+n+' doc.</span></span>'+
+      '<button class="btn sm" data-mr="'+esc(m)+'">✏️ Renombrar</button>'+(owner?'<button class="btn sm bad" data-md="'+esc(m)+'" '+(n?'disabled title="Tiene documentos"':'')+'>🗑️</button>':'')+'</div>';}).join('')||'<p class="sub">Sin modelos.</p>';
+}
+$('m-add').onclick=async function(){
+  var n=$('m-new').value.trim();if(!n)return;if(models.some(function(x){return x.toLowerCase()===n.toLowerCase();})){U.toast('Ya existe','err');return;}
+  try{await A.rest('doc_modelos',{method:'POST',body:{nombre:n,orden:(models.length+1)*10}});R.log('Documentación','modelo añadido',{modelo:n});$('m-new').value='';await load();renderMods();render();U.toast('Modelo añadido','ok');}
+  catch(e){U.toast(e.message,'err');}
+};
+$('b-mod').onclick=function(){renderMods();U.openOv('m-ov');};
+$('m-ov').addEventListener('click',async function(e){
+  var rn=e.target.closest('[data-mr]'),dl=e.target.closest('[data-md]');
+  try{
+    if(rn){var old=rn.dataset.mr,n=(prompt('Nuevo nombre para «'+old+'»:',old)||'').trim();if(!n||n===old)return;
+      await A.rpc('doc_modelo_rename',{viejo:old,nuevo:n});R.log('Documentación','modelo renombrado',{de:old,a:n});if(sel.m===old)sel.m=n;await load();toHash();renderMods();render();U.toast('Renombrado','ok');}
+    if(dl&&owner){var m=dl.dataset.md;if(!confirm('¿Eliminar el modelo «'+m+'»?'))return;
+      await A.rest('doc_modelos?nombre=eq.'+encodeURIComponent(m),{method:'DELETE'});R.log('Documentación','modelo eliminado',{modelo:m});if(sel.m===m){sel.m=null;sel.y=null;}await load();toHash();renderMods();render();U.toast('Eliminado','ok');}
+  }catch(err){U.toast(err.message,'err');}
+});
+
+/* ── Eventos ── */
+document.addEventListener('click',function(e){
+  var t=e.target;var x;
+  if((x=t.closest('[data-dl]'))){e.stopPropagation();dlId(+x.dataset.dl);return;}
+  if((x=t.closest('[data-ed]'))){e.stopPropagation();openForm(rows.find(function(r){return r.id===+x.dataset.ed;}));return;}
+  if((x=t.closest('[data-rm]'))){e.stopPropagation();del(rows.find(function(r){return r.id===+x.dataset.rm;}));return;}
+  if((x=t.closest('[data-m]'))){sel.q='';$('q').value='';pickM(x.dataset.m);return;}
+  if((x=t.closest('[data-y]'))){pickY(+x.dataset.y);return;}
+  if((x=t.closest('[data-d]'))){openDoc(+x.dataset.d);return;}
+  if((x=t.closest('.chip'))){sel.c=x.dataset.c;render();return;}
+  if((x=t.closest('[data-go]'))){var g=+x.dataset.go;sel.q='';$('q').value='';closeViewer(true);if(g===0){sel.m=null;sel.y=null;}else if(g===1){sel.y=null;}toHash();render();return;}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('doc')){openDoc(+e.target.dataset.d);}if(e.key==='Escape'&&sel.d&&!document.querySelector('.ov.open'))closeViewer();});
+$('v-x').onclick=function(){closeViewer();};
+$('v-dl').onclick=download;
+$('v-nw').onclick=function(){if(blobUrl)window.open(blobUrl,'_blank','noopener');};
+$('b-up').onclick=function(){openForm(null);};
+var qt;$('q').oninput=function(){clearTimeout(qt);qt=setTimeout(function(){sel.q=$('q').value.trim();if(sel.q)closeViewer(true);render();},180);};
+// Arrastrar un archivo sobre la lista de documentos para subirlo
+if(canUp){var dz=document.querySelector('.dc3');
+  ['dragover','dragenter'].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.style.outline='3px dashed var(--blue)';});});
+  ['dragleave','drop'].forEach(function(n){dz.addEventListener(n,function(){dz.style.outline='';});});
+  dz.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer.files[0];if(f)openForm(null,f);});}
+window.addEventListener('hashchange',function(){fromHash();render();});
+
+/* ── Arranque ── */
+fromHash();await load();
+if(!sel.m&&window.innerWidth>900){var f=allMods().filter(function(m){return docsOf(m).length;})[0]||allMods()[0];if(f){sel.m=f;var ys=yearsOf(f);if(ys.length)sel.y=ys[0];}}
+else if(sel.m&&!sel.y&&window.innerWidth>900){var ys2=yearsOf(sel.m);if(ys2.length)sel.y=ys2[0];}
+render();
+if(sel.d)openDoc(sel.d);
+})();
 </script>
 </body>
 </html>

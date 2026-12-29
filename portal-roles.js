@@ -50,7 +50,7 @@ if(A&&A.APPS){
   }
   if(!A.APPS.some(function(a){return a.id==='documentacion';})){
     A.APPS.push({id:'documentacion',name:'Documentación',icon:'📚',file:'documentacion.html',roles:ALL.slice(),
-                 desc:'Manuales, guías y fichas técnicas para descargar'});
+                 desc:'Manuales, guías y fichas técnicas por modelo y año'});
   }
   if(!A.APPS.some(function(a){return a.id==='actualizaciones';})){
     A.APPS.push({id:'actualizaciones',name:'Actualizaciones',icon:'⬇️',file:'actualizaciones.html',roles:ALL.slice(),
