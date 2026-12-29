@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal de Soporte · Grupo Epelsa</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-28g">
+<style>
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,var(--hd1),var(--hd2) 55%,var(--hd3))}
+body.dark .auth-wrap{background:linear-gradient(135deg,var(--hdd1),var(--hdd2) 55%,var(--hdd3))}
+.auth-card{width:100%;max-width:430px;padding:28px 26px}
+.auth-card{max-width:440px}
+.auth-card .fg>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.auth-card .fg input{padding:12px 14px;font-size:14.5px;border-radius:10px}
+.neon-t{font:700 clamp(15px,4.6vw,22px)/1.15 Montserrat,Inter,system-ui,sans-serif!important;letter-spacing:.16em;text-indent:.16em;white-space:nowrap;color:var(--navy);text-transform:uppercase;text-align:center;margin-top:2px}
+.neon-l{height:3px;width:78%;margin:10px auto 12px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--acc,var(--blue)) 18%,var(--acc,var(--blue)) 82%,transparent);box-shadow:0 0 8px var(--acc,var(--blue)),0 0 18px var(--acc,var(--blue))}
+.pw{position:relative}.pw input{padding-right:44px!important}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:16px;padding:6px 8px;opacity:.55}.eye:hover,.eye.on{opacity:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.pol{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.35;cursor:pointer}.pol input{margin-top:2px;flex:none;width:16px;height:16px}.pol a{color:var(--blue);font-weight:600}
+.rowb{display:flex;gap:8px}.rowb .back{width:52px;justify-content:center;font-size:18px;font-weight:700}
+#up-btn:disabled{opacity:.5;cursor:not-allowed}
+.auth-card h1{font-size:22px;color:var(--navy);text-align:center}
+.auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 18px}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:7px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--surf);color:var(--blue);box-shadow:var(--sh)}
+.auth-card form{display:grid;gap:13px}
+.msg{padding:10px 12px;border-radius:9px;font-size:13px;display:none}
+.msg.err{display:block;background:#fee2e2;color:#991b1b}
+.msg.ok{display:block;background:#dcfce7;color:#166534}
+body.dark .msg.err{background:#7f1d1d;color:#fecaca}body.dark .msg.ok{background:#14532d;color:#bbf7d0}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;font-size:13px;text-decoration:underline;padding:0}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:860px;margin:0 auto}
+.app{display:flex;gap:16px;align-items:center;padding:22px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
+.app:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 10px 28px rgba(var(--rgb),.18)}
+.app .ic{font-size:36px;width:64px;height:64px;border-radius:16px;background:var(--blight);display:flex;align-items:center;justify-content:center;flex:none}
+.app b{display:block;font-size:17px;color:var(--navy)}
+.app span.d{font-size:12.5px;color:var(--muted)}
+.apps .app:last-child:nth-child(odd){grid-column:1/-1}
+.hello{max-width:860px;margin:6px auto 22px}
+.hello h2{font-size:22px;color:var(--navy)}
+.hello p{color:var(--muted)}
+.state{max-width:520px;margin:50px auto;padding:34px 28px;text-align:center}
+.state .big{font-size:52px;margin-bottom:8px}
+.alerts{max-width:860px;margin:0 auto 20px}
+.tick{display:flex;align-items:center;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--bdr);background:var(--surf);box-shadow:var(--sh);margin-bottom:12px}
+.tick .tl{flex:none;background:#f59e0b;color:#1f1300;font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;padding:11px 14px;display:flex;align-items:center;gap:6px}
+.tick.calm .tl{background:#22c55e;color:#04210f}
+.tick .tv{flex:1;overflow:hidden;white-space:nowrap;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.tick .tt{display:inline-block;animation:tick var(--dur,28s) linear infinite;padding-left:24px}
+.tick:hover .tt{animation-play-state:paused}
+.tick .tt a,.tick .tt span.i{display:inline-block;margin-right:42px;font-size:14px;font-weight:600;color:var(--txt);text-decoration:none}
+.tick .tt a b{color:#b45309;font-size:15px}.tick .tt a.info b{color:var(--blue)}
+.tick .tt a:hover{text-decoration:underline}
+body.dark .tick .tt a b{color:#fbbf24}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick.static .tt{animation:none;white-space:normal}
+@media(prefers-reduced-motion:reduce){.tick .tt{animation:none;white-space:normal}.tick .tv{white-space:normal}}
+.cw{position:relative}
+.agrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;scrollbar-width:none;padding:2px 2px 14px;margin:0 -2px}
+.agrid::-webkit-scrollbar{display:none}
+.agrid .al{flex:1 0 150px;scroll-snap-align:start}
+.carr{position:absolute;top:calc(50% - 7px);transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid var(--bdr);background:var(--surf);color:var(--txt);font-size:18px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.18);z-index:2}
+.carr:hover{border-color:var(--blue);color:var(--blue)}
+.carr.l{left:-12px}.carr.r{right:-12px}
+.cw.more .carr{display:flex}.cw.more.atstart .carr.l,.cw.more.atend .carr.r{display:none}
+.tick{margin:2px 0 0}
+.al{padding:14px 12px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;border-top:4px solid var(--bdr);background:var(--surf);opacity:.78}
+.al .n{font-size:38px;font-weight:800;line-height:1;color:var(--muted)}
+.al .l{font-size:13px;font-weight:700;color:var(--txt);margin-top:7px}
+.al .s{font-size:11.5px;color:var(--muted);margin:3px 0 0;min-height:14px}
+.al .btn-rev{margin-top:auto;padding-top:0}
+.al .rv{margin-top:10px;display:inline-flex;align-items:center;gap:5px;background:#f59e0b;color:#1f1300;border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:700;text-decoration:none;transition:transform .12s,filter .12s}
+.al .rv:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.al.on{opacity:1;border-top-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),transparent 65%),var(--surf);box-shadow:0 6px 18px rgba(245,158,11,.20)}
+.al.on .n{color:#b45309}
+.al.on.info{border-top-color:var(--blue);background:var(--surf);box-shadow:var(--sh)}
+.al.on.info .n{color:var(--navy)}.al.on.info .rv{background:var(--blue);color:#fff}
+.al .ok{margin-top:10px;font-size:11.5px;color:#16a34a;font-weight:600}
+body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
+.app .pends{position:absolute;top:10px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.app .pends .pend{position:static}
+@keyframes pendPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(220,38,38,0)}}
+.pend{animation:pendPulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pend{animation:none}}
+.hide{display:none!important}
+@media(max-width:700px){.apps{grid-template-columns:1fr}.app{padding:16px}}
+@media(max-width:900px){.auth-wrap{padding-bottom:76px}#ver{right:auto!important;left:18px;bottom:24px!important}}
+</style>
+</head>
+<body>
+
+<header id="hdr" class="hide"></header>
+
+<!-- ACCESO -->
+<div id="v-auth" class="auth-wrap hide">
+  <div id="fx-bg" aria-hidden="true"></div>
+  <div class="auth-grid">
+  <div id="fx-emblem" aria-hidden="true"></div>
+  <div class="card auth-card">
+    <h1 class="neon-t">PORTAL DE SOPORTE</h1>
+    <div class="neon-l" aria-hidden="true"></div>
+    <div class="tabs"><button id="tab-in" class="on">Entrar</button><button id="tab-up">Crear cuenta</button></div>
+
+    <form id="f-in" autocomplete="on">
+      <div class="fg"><label for="in-email">Correo electrónico</label><input id="in-email" type="email" required autocomplete="username" placeholder="Correo electrónico"></div>
+      <div class="fg"><label for="in-pass">Contraseña</label><div class="pw"><input id="in-pass" type="password" required autocomplete="current-password" placeholder="Contraseña"><button type="button" class="eye" tabindex="-1" aria-label="Mostrar contraseña">👁</button></div></div>
+      <div id="in-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="in-btn">Entrar</button>
+      <div style="text-align:center"><button type="button" class="link" id="lnk-rec">¿Has olvidado la contraseña?</button></div>
+    </form>
+
+    <form id="f-up" class="hide" autocomplete="on">
+      <div class="row2"><div class="fg"><label for="up-nombre">Nombre</label><input id="up-nombre" required maxlength="60" autocomplete="given-name" placeholder="Nombre"></div>
+      <div class="fg"><label for="up-apell">Apellidos</label><input id="up-apell" required maxlength="80" autocomplete="family-name" placeholder="Apellidos"></div></div>
+      <div class="fg"><label for="up-empresa">Empresa / Distribuidor</label><input id="up-empresa" required maxlength="160" placeholder="Empresa / Distribuidor"></div>
+      <div class="row2"><div class="fg"><label for="up-tel">Teléfono</label><input id="up-tel" type="tel" required maxlength="40" autocomplete="tel" placeholder="Teléfono"></div>
+      <div class="fg"><label for="up-email">Correo electrónico</label><input id="up-email" type="email" required autocomplete="username" placeholder="Email"></div></div>
+      <div class="fg"><label for="up-pass">Contraseña</label><div class="pw"><input id="up-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="Contraseña (mínimo 8 caracteres)"><button type="button" class="eye" tabindex="-1" aria-label="Mostrar contraseña">👁</button></div></div>
+      <div class="fg"><label for="up-pass2">Confirmar contraseña</label><div class="pw"><input id="up-pass2" type="password" required minlength="8" autocomplete="new-password" placeholder="Confirmar contraseña"><button type="button" class="eye" tabindex="-1" aria-label="Mostrar contraseña">👁</button></div></div>
+      <label class="pol"><input type="checkbox" id="up-pol"> <span>He leído y acepto la <a href="#" id="lnk-pol">Política de Privacidad</a> y el tratamiento de mis datos.</span></label>
+      <div id="up-msg" class="msg"></div>
+      <div class="rowb"><button type="button" class="btn back" id="up-back" title="Volver a Entrar" aria-label="Volver">←</button><button class="btn pri" style="justify-content:center;flex:1" id="up-btn" disabled>👤 REGISTRARSE</button></div>
+    </form>
+
+    <form id="f-rec" class="hide">
+      <p class="muted" style="font-size:13px">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <div class="fg"><label for="rec-email">Correo electrónico</label><input id="rec-email" type="email" required placeholder="Correo electrónico"></div>
+      <div id="rec-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="rec-btn">Enviar enlace</button>
+      <div style="text-align:center"><button type="button" class="link" id="lnk-back">← Volver</button></div>
+    </form>
+
+    <form id="f-new" class="hide">
+      <p style="font-weight:600;color:var(--navy)">Crea tu nueva contraseña</p>
+      <div class="fg"><label for="new-pass">Nueva contraseña</label><input id="new-pass" type="password" required minlength="8" autocomplete="new-password" placeholder="Nueva contraseña (mínimo 8)"></div>
+      <div class="fg"><label for="new-pass2">Repítela</label><input id="new-pass2" type="password" required minlength="8" autocomplete="new-password" placeholder="Repite la contraseña"></div>
+      <div id="new-msg" class="msg"></div>
+      <button class="btn pri" style="justify-content:center" id="new-btn">Guardar contraseña</button>
+    </form>
+  </div>
+  </div>
+  <div id="ver" style="position:fixed;right:74px;bottom:28px;z-index:5;font-size:12px;font-weight:600;color:rgba(255,255,255,.75);letter-spacing:.3px;text-shadow:0 1px 3px rgba(0,0,0,.4)"></div>
+</div>
+
+<!-- CUENTA PENDIENTE / RECHAZADA -->
+<main id="v-state" class="wrap hide">
+  <div class="card state" id="state-card"></div>
+</main>
+
+<!-- INICIO -->
+<main id="v-home" class="wrap hide">
+  <div class="hello"><h2 id="hello"></h2></div>
+  <div class="alerts hide" id="alerts"></div>
+  <div class="apps" id="apps"></div>
+</main>
+
+<div class="ov" id="ov-pol"><div class="mb" style="max-width:720px;width:94vw"><h2>Política de Privacidad</h2>
+  <iframe src="about:blank" id="pol-fr" title="Política de Privacidad" style="width:100%;height:55vh;border:1px solid var(--bdr);border-radius:10px;background:#fff"></iframe>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" onclick="PortalUI.closeOv('ov-pol')">Cerrar</button><button type="button" class="btn pri" id="pol-ok">Acepto</button></div></div></div>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-28g"></script>
+<script src="login-fx.js?v=2026-12-28g"></script>
+<script src="portal-ui.js?v=2026-12-28g"></script>
+<script>
+const $=id=>document.getElementById(id);
+const A=PortalAuth, U=PortalUI;
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.13.9');},0);
+const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
+  if(v==='v-auth')U.mountPal();};
+const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
+function form(which){['f-in','f-up','f-rec','f-new'].forEach(f=>$(f).classList.toggle('hide',f!==which));
+  $('tab-in').classList.toggle('on',which==='f-in');$('tab-up').classList.toggle('on',which==='f-up');
+  document.querySelector('.tabs').classList.toggle('hide',which==='f-rec'||which==='f-new');}
+const params=new URLSearchParams(location.search);
+const nextPage=params.get('next');
+
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.classList.toggle('on',i.type==='text');});
+$('up-back').onclick=()=>form('f-in');
+$('up-pol').onchange=()=>{$('up-btn').disabled=!$('up-pol').checked;};
+$('lnk-pol').onclick=e=>{e.preventDefault();if($('pol-fr').src==='about:blank'||!$('pol-fr').src.includes('politica'))$('pol-fr').src='politica-privacidad.html';U.openOv('ov-pol');};
+$('pol-ok').onclick=()=>{$('up-pol').checked=true;$('up-btn').disabled=false;U.closeOv('ov-pol');};
+$('tab-in').onclick=()=>form('f-in');$('tab-up').onclick=()=>form('f-up');
+$('lnk-rec').onclick=()=>{$('rec-email').value=$('in-email').value;form('f-rec');};
+$('lnk-back').onclick=()=>form('f-in');
+
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='Un momento…';try{await fn();}finally{btn.disabled=false;btn.textContent=t;}}
+
+$('f-in').onsubmit=e=>{e.preventDefault();busy($('in-btn'),async()=>{
+  setMsg('in-msg','');
+  try{await A.signIn($('in-email').value,$('in-pass').value);await boot();}
+  catch(err){setMsg('in-msg',err.message,'err');}
+});};
+$('f-up').onsubmit=e=>{e.preventDefault();busy($('up-btn'),async()=>{
+  setMsg('up-msg','');
+  if($('up-pass').value!==$('up-pass2').value){setMsg('up-msg','Las contraseñas no coinciden.','err');return;}
+  if($('up-pass').value.length<8){setMsg('up-msg','La contraseña debe tener al menos 8 caracteres.','err');return;}
+  try{
+    if(!$('up-pol').checked){setMsg('up-msg','Debes aceptar la Política de Privacidad.','err');return;}
+    const r=await A.signUp($('up-email').value,$('up-pass').value,{nombre:($('up-nombre').value.trim()+' '+$('up-apell').value.trim()).trim(),empresa:$('up-empresa').value.trim(),telefono:$('up-tel').value.trim(),politica_aceptada_at:new Date().toISOString()});
+    if(r.needsConfirm){
+      setMsg('up-msg','Cuenta creada. Revisa tu correo y pulsa el enlace de confirmación (mira también el spam). Después, un administrador aprobará tu acceso.','ok');
+      $('f-up').reset();$('up-btn').disabled=true;
+    }else await boot();
+  }catch(err){setMsg('up-msg',err.message,'err');}
+});};
+$('f-rec').onsubmit=e=>{e.preventDefault();busy($('rec-btn'),async()=>{
+  setMsg('rec-msg','');
+  try{await A.recover($('rec-email').value);setMsg('rec-msg','Si el correo existe, recibirás un enlace en unos minutos.','ok');}
+  catch(err){setMsg('rec-msg',err.message,'err');}
+});};
+$('f-new').onsubmit=e=>{e.preventDefault();busy($('new-btn'),async()=>{
+  setMsg('new-msg','');
+  if($('new-pass').value!==$('new-pass2').value){setMsg('new-msg','Las contraseñas no coinciden.','err');return;}
+  try{await A.updatePassword($('new-pass').value);U.toast('Contraseña actualizada','ok');await boot();}
+  catch(err){setMsg('new-msg',err.message,'err');}
+});};
+
+async function boot(){
+  if(!A.session()){document.getElementById('hdr').classList.add('hide');show('v-auth');form('f-in');return;}
+  let me=null;
+  try{me=await A.getProfile();}
+  catch(err){
+    if(!A.session()){show('v-auth');form('f-in');return;}
+    $('hdr').classList.add('hide');show('v-state');
+    $('state-card').innerHTML='<div class="big">📡</div><h2>No se pudo cargar tu cuenta</h2><p class="muted" style="margin:10px 0 18px">'+U.esc(err.message)+'</p><button class="btn pri" onclick="boot()">Reintentar</button> <button class="btn" onclick="out()">Salir</button>';
+    return;
+  }
+  $('hdr').classList.remove('hide');
+  U.header({title:'Portal de Soporte',sub:'Grupo Epelsa',pal:true,logout:true,me:me||{email:(A.session().user||{}).email}});
+  if(!me||me.status!=='approved'){
+    show('v-state');
+    const rej=me&&me.status==='rejected';
+    $('state-card').innerHTML=rej
+      ?'<div class="big">⛔</div><h2>Solicitud no aprobada</h2><p class="muted" style="margin:10px 0">Un administrador no ha aprobado esta cuenta. Si crees que es un error, contacta con Soporte.</p><button class="btn" onclick="out()">Salir</button>'
+      :'<div class="big">⏳</div><h2>Cuenta pendiente de aprobación</h2><p class="muted" style="margin:10px 0 18px">Hemos recibido tu solicitud'+(me?' (<b>'+U.esc(me.email)+'</b>)':'')+'. Un administrador la revisará y asignará tu acceso. Vuelve más tarde o pulsa «Comprobar».</p><button class="btn pri" onclick="boot()">Comprobar de nuevo</button> <button class="btn" onclick="out()">Salir</button>';
+    return;
+  }
+  // Redirección a la página que se intentaba abrir
+  if(nextPage){const ap=A.appsFor(me.role).find(a=>a.file===nextPage);if(ap){location.replace(ap.file);return;}}
+  show('v-home');
+  $('hello').textContent='Hola, '+(me.nombre||me.email.split('@')[0]);
+  const R=PortalRoles;
+
+  const DESC={incidencias:'Crea una incidencia y realiza un seguimiento de su estado.',claves:'Hojas de claves para los equipos',calendario:'Vacaciones y festivos de los empleados',avisos:'Correos automáticos de incidencias, solicitudes y RMAs',ayuda:'Habla con un agente de Soporte online'};
+  const NAME={claves:'Hojas de claves',avisos:'Configuración email'};
+  const ORDER=['incidencias','mis-rmas','rmas','claves','calendario','documentacion','formaciones','actualizaciones','soluciones'],ADM=['usuarios','avisos','basedatos','regincidencias','actividad'];
+  const all=A.appsFor(me.role);
+  const mkCard=a=>'<a class="card app" href="'+a.file+'" data-id="'+a.id+'"><div class="ic">'+a.icon+'</div><div><b>'+U.esc(NAME[a.id]||a.name)+'</b><span class="d">'+U.esc(DESC[a.id]||a.desc)+'</span></div></a>';
+  const main=all.filter(a=>ADM.indexOf(a.id)<0&&a.id!=='ayuda').sort((a,b)=>{const x=ORDER.indexOf(a.id),y=ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y);});
+  let html=main.map(mkCard).join('');
+  $('apps').innerHTML=html;
+  loadKpis(me);
+  if(params.get('denied'))U.toast('No tienes acceso a esa sección','err');
+}
+// Avisos: todos visibles; los que tienen algo pendiente van destacados con botón «Revisar»
+let AL=[],BD={};
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+function al(href,n,l,sub,o){o=o||{};return {href,n:+n||0,l,sub:sub||'',info:!!o.info,stat:!!o.stat,tick:!!o.tick,zero:o.zero||'Nada pendiente',btn:o.btn||'Revisar'};}
+function badge(app,txt,href){(BD[app]=BD[app]||[]).push('<span class="badge b-warn pend" data-href="'+href+'" role="link">'+U.esc(txt)+'</span>');}
+document.addEventListener('click',e=>{const b=e.target.closest('.pend[data-href]');if(b){e.preventDefault();e.stopPropagation();location.href=b.dataset.href;}},true);
+function drawAlerts(){
+  const box=$('alerts');
+  if(!AL.length){box.classList.add('hide');return;}
+  box.classList.remove('hide');
+  const on=AL.filter(a=>a.n>0&&!a.stat).sort((a,b)=>a.info-b.info),urgent=on.filter(a=>!a.info).length;
+  // 1) Franja con los avisos desplazándose (si no hay nada, mensaje fijo)
+  let tick;
+  if(on.length){
+    const items=on.map(a=>'<a class="'+(a.info?'info':'')+'" href="'+a.href+'"><b>'+a.n+'</b> '+U.esc(a.l.charAt(0).toLowerCase()+a.l.slice(1))+(a.sub&&!a.info?' · <span style="font-weight:500;color:var(--muted)">'+U.esc(a.sub)+'</span>':'')+'</a>').join('');
+    tick='<div class="tick"><div class="tl">🔔 '+(urgent?urgent+' por atender':'Avisos')+'</div><div class="tv"><div class="tt" id="tt">'+items+items+'</div></div></div>';
+  }else tick='<div class="tick calm"><div class="tl">✓ Al día</div><div class="tv"><div class="tt" style="animation:none;white-space:normal"><span class="i">No hay nada pendiente ahora mismo.</span></div></div></div>';
+  // 2) Tarjetas: siempre visibles; las que tienen número llevan botón
+  const cards=AL.filter(a=>!a.tick).map(a=>'<div class="card al'+(a.n>0?' on':'')+(a.info||a.stat?' info':'')+'"><div class="n">'+a.n+'</div><div class="l">'+U.esc(a.l)+'</div><div class="s">'+U.esc(a.n>0?a.sub:a.zero)+'</div>'+
+    (a.n>0?'<a class="rv" href="'+a.href+'">'+U.esc(a.btn)+' →</a>':(a.stat?'':'<div class="ok">✓ Al día</div>'))+'</div>').join('');
+  box.innerHTML='<div class="cw" id="cw"><button class="carr l" id="cl" aria-label="Anteriores">‹</button><div class="agrid" id="ag">'+cards+'</div><button class="carr r" id="cr" aria-label="Siguientes">›</button></div>'+tick;
+  const ag=$('ag'),cw=$('cw');
+  const upd=()=>{const ov=ag.scrollWidth>ag.clientWidth+4;cw.classList.toggle('more',ov);cw.classList.toggle('atstart',ag.scrollLeft<=4);cw.classList.toggle('atend',ag.scrollLeft+ag.clientWidth>=ag.scrollWidth-4);};
+  $('cl').onclick=()=>ag.scrollBy({left:-ag.clientWidth*.8});$('cr').onclick=()=>ag.scrollBy({left:ag.clientWidth*.8});
+  ag.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
+  if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(ag);[...ag.children].forEach(c=>ro.observe(c));}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(upd);
+  [150,600,1500].forEach(t=>setTimeout(upd,t));
+  upd();
+  const tt=$('tt');if(tt){const w=tt.scrollWidth/2;tt.style.setProperty('--dur',Math.max(18,Math.round(w/55))+'s');}
+  Object.keys(BD).forEach(id=>{const c=document.querySelector('.app[data-id="'+id+'"]');if(c)c.insertAdjacentHTML('beforeend','<div class="pends">'+BD[id].join('')+'</div>');});
+}
+async function loadKpis(me){
+  try{
+    if(PortalRoles.isStaff(me)){
+      const r=await A.rpc('resumen_portal');if(!r)return;
+      const det=[];if(+r.rmas_observacion)det.push(pl(+r.rmas_observacion,'en revisión','en revisión'));if(+r.rmas_antiguos)det.push(pl(+r.rmas_antiguos,'lleva más de 30 días','llevan más de 30 días'));
+      if(r.inc_total!==undefined)AL.push(al('incidencias.html?f=all',r.inc_total,r.inc_total==1?'Incidencia total':'Incidencias totales','Todas las registradas',{stat:1,zero:'ninguna',btn:'Ver'}));
+      AL.push(al('incidencias.html',r.inc_sin_responder,r.inc_sin_responder==1?'Incidencia pendiente':'Incidencias pendientes',r.inc_en_curso?pl(+r.inc_en_curso,'más por confirmar','más por confirmar'):'Esperan una respuesta de Soporte',{zero:'todas atendidas'}));
+      AL.push(al('rmas.html?sol=1',r.solicitudes,r.solicitudes==1?'Solicitud de RMA por aprobar':'Solicitudes de RMA por aprobar','Enviadas por distribuidores'));
+      AL.push(al('rmas.html',r.rmas_abiertos,r.rmas_abiertos==1?'RMA abierto':'RMAs abiertos',det.join(' · ')||'En curso',{info:true,zero:'ninguno abierto'}));
+      AL.push(al('rmas.html',r.rmas_total,'Total de RMAs','Abiertos y cerrados',{stat:1,zero:'ninguno',btn:'Ver'}));
+      if(r.cal_pendientes!==undefined){
+        const v=+r.cal_vacaciones||0,t=+r.cal_pendientes||0,o=t-v;
+        const lab=v===t&&t>0?(t==1?'Solicitud de vacaciones por aprobar':'Solicitudes de vacaciones por aprobar'):o===t&&t>0?(t==1?'Solicitud de días por aprobar':'Solicitudes de días por aprobar'):(t==1?'Solicitud de vacaciones o días por aprobar':'Solicitudes de vacaciones y días por aprobar');
+        AL.push(al('calendario.html?v=s',t,t>0?lab:'Vacaciones por aprobar',[v?pl(v,'de vacaciones','de vacaciones'):'',o?pl(o,'de asuntos propios / cita médica','de asuntos propios / cita médica'):''].filter(Boolean).join(' · ')));
+      }
+      AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
+      if(r.cuentas_total!==undefined)AL.push(al('usuarios.html',r.cuentas_total,r.cuentas_total==1?'Cuenta existente':'Cuentas existentes','Aprobadas y activas',{stat:1,zero:'ninguna',btn:'Ver'}));
+      if(+r.chats_sin_atender){AL.push(al('ayuda.html',r.chats_sin_atender,r.chats_sin_atender==1?'Chat sin leer':'Chats sin leer','Mensajes esperando respuesta',{tick:1}));badge('ayuda',pl(+r.chats_sin_atender,'chat sin leer','chats sin leer'),'ayuda.html');}
+      if(+r.inc_sin_responder)badge('incidencias',pl(+r.inc_sin_responder,'sin responder','sin responder'),'incidencias.html');
+      if(+r.solicitudes)badge('rmas',pl(+r.solicitudes,'solicitud de RMA','solicitudes de RMA'),'rmas.html?sol=1');
+      if(+r.cuentas){badge('usuarios',pl(+r.cuentas,'pendiente','pendientes'),'usuarios.html');}
+      if(+r.cal_pendientes)badge('calendario',pl(+r.cal_pendientes,'por aprobar','por aprobar'),'calendario.html?v=s');
+    }else{
+      const [inc,sol,rm,resp,chat]=await Promise.all([
+        A.rest('incidencias?estado=neq.Resuelto&select=id').catch(()=>[]),
+        A.rest('rma_solicitudes?estado=eq.Pendiente&select=id').catch(()=>[]),
+        A.rpc('mis_rmas').catch(()=>[]),
+        A.rpc('respuestas_nuevas').catch(()=>0),
+        A.rpc('chat_nuevas').catch(()=>0)]);
+      const ab=(rm||[]).filter(x=>x.estado!=='Cerrado'),ni=(inc||[]).length,ns=(sol||[]).length,nr=(+resp)||0;
+      AL.push(al('incidencias.html',nr,nr==1?'Respuesta recibida de Soporte':'Respuestas recibidas de Soporte','Sin leer en tus incidencias',{btn:'Ver respuestas',zero:'ninguna nueva'}));
+      AL.push(al('incidencias.html',ni,ni==1?'Incidencia activa':'Incidencias activas','En seguimiento por Soporte',{zero:'ninguna abierta'}));
+      AL.push(al('mis-rmas.html',ns,ns==1?'Solicitud de RMA pendiente':'Solicitudes de RMA pendientes','Esperando respuesta de Soporte',{zero:'ninguna'}));
+      AL.push(al('mis-rmas.html',ab.length,ab.length==1?'RMA abierto':'RMAs abiertos',(rm||[]).length+' en total',{info:true,zero:'ninguno abierto'}));
+      if(+chat){AL.push(al('ayuda.html',+chat,+chat==1?'Mensaje nuevo de Soporte':'Mensajes nuevos de Soporte','En el chat de Ayuda',{tick:1,btn:'Ver chat'}));badge('ayuda','💬 '+(+chat)+' nuevo'+(+chat==1?'':'s'),'ayuda.html');}
+      if(nr)badge('incidencias','Respuestas recibidas: '+nr,'incidencias.html');
+      if(ns)badge('mis-rmas',pl(ns,'solicitud pendiente','solicitudes pendientes'),'mis-rmas.html');
+    }
+  }catch(e){return;}
+  drawAlerts();
+}
+async function out(){await A.signOut();location.replace(A.HOME);}
+
+(async function(){
+  const t=A.consumeHash();
+  if(t==='recovery'){show('v-auth');form('f-new');return;}
+  if(t==='signup'||t==='email'){U.toast('Correo confirmado ✔','ok');}
+  await boot();
+})();
+</script>
+</body>
+</html>

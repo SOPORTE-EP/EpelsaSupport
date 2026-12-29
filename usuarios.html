@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usuarios · Portal de Soporte</title>
+<link rel="stylesheet" href="portal.css?v=2026-12-28g">
+<style>
+
+.wrap{max-width:min(1760px,98vw)}
+.t select.u-in{min-width:128px}
+.tw{overflow:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:701px){
+  .tw{max-height:calc(100vh - 270px)}
+  .t thead th{position:sticky;top:0;background:var(--surf);z-index:3}
+  .t th:first-child,.t td:first-child{position:sticky;left:0;z-index:2;background:var(--surf);box-shadow:6px 0 8px -6px rgba(0,0,0,.18)}
+  .t th:last-child,.t td:last-child{position:sticky;right:0;z-index:2;background:var(--surf);box-shadow:-6px 0 8px -6px rgba(0,0,0,.18)}
+  .t thead th:first-child,.t thead th:last-child{z-index:4}
+  .t tr:hover td:first-child,.t tr:hover td:last-child{background:var(--hov)}
+  body.dark .t tr:hover td:first-child,body.dark .t tr:hover td:last-child{background:var(--blight)}
+  .t tr.chg td:first-child,.t tr.chg td:last-child{background:var(--blight)}
+}
+.u-in{padding:6px 8px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);width:100%;min-width:110px}
+.u-in:disabled{opacity:.55}
+tr.chg td{background:var(--blight)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--bdr);background:var(--surf);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sub{font-size:11px;color:var(--muted)}
+.t .btn.sm{padding:4px 9px;font-size:11px;border-radius:7px;font-weight:500;line-height:1.3}
+.chip{padding:4px 11px;font-size:11px}
+.acts{display:flex;gap:5px;flex-wrap:nowrap;align-items:center}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="card" style="padding:18px">
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="grow" placeholder="Buscar por nombre, correo o empresa…">
+      <button class="btn sm" id="reload">↻ Actualizar</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>Rol</th><th>Departamento</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="empty" class="empty" style="display:none">No hay usuarios en esta vista.</div>
+  </div>
+</main>
+<datalist id="dl-dist"></datalist>
+<div class="ov" id="ov-del"><div class="mb" style="max-width:440px">
+  <h2 style="color:#b91c1c">🗑 Eliminar usuario</h2>
+  <p style="margin:10px 0 4px">¿Seguro que quieres eliminar esta cuenta?</p>
+  <p style="font-weight:700;margin:0 0 10px" id="del-who"></p>
+  <p class="muted" style="font-size:13px;margin:0 0 16px">Se borrará su cuenta de acceso y también sus incidencias y solicitudes de RMA. <b>No se puede deshacer.</b></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="del-no">Cancelar</button><button class="btn bad" id="del-yes">Sí, eliminar</button></div>
+</div></div>
+<div id="apbar" style="display:none;position:fixed;right:22px;bottom:22px;z-index:250;gap:8px;align-items:center;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:10px 12px;box-shadow:0 10px 34px rgba(0,0,0,.28)">
+  <span class="sub" style="font-size:12px"><b id="ap-n">0</b> cambio(s) sin aplicar</span>
+  <button class="btn" id="ap-no">Descartar</button><button class="btn pri" id="ap-ok" style="font-weight:700;padding:10px 18px">✔ Aplicar cambios</button>
+</div>
+<div id="toast"></div>
+<script src="portal-core.js"></script>
+<script src="portal-roles.js?v=2026-12-28g"></script>
+<script src="portal-ui.js?v=2026-12-28g"></script>
+<script>
+const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
+let me=null, rows=[], filt='pending', delId=null;
+const DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
+const isStaffRole=v=>v==='tech'||v==='admin'||v==='owner';
+const FILTERS=[['pending','Pendientes'],['approved','Aprobados'],['rejected','Rechazados'],['all','Todos']];
+const BADGE={pending:'b-amb',approved:'b-ok',rejected:'b-warn'}, LBL={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
+
+function drawChips(){
+  $('chips').innerHTML=FILTERS.map(([k,n])=>{
+    const c=k==='all'?rows.length:rows.filter(r=>r.status===k).length;
+    return '<button class="chip'+(filt===k?' on':'')+'" data-f="'+k+'">'+n+' ('+c+')</button>';}).join('');
+}
+function render(){
+  drawChips();
+  const q=$('q').value.trim().toLowerCase();
+  const list=rows.filter(r=>(filt==='all'||r.status===filt)&&(!q||[r.nombre,r.email,r.empresa,r.distribuidor].some(v=>String(v||'').toLowerCase().includes(q))));
+  const R=PortalRoles, ed=R.canEdit(me), own=R.isOwner(me);
+  $('tb').innerHTML=list.map(r=>{
+    const self=r.id===me.id;
+    // Quién puede tocar esta fila: nadie toca al principal; a un administrador solo el principal; el técnico nada
+    const lock=!ed||self||r.role==='owner'||(r.role==='admin'&&!own);
+    const dis=lock?' disabled':'';
+    const roleSel=r.role==='owner'
+      ?'<select class="u-in f-role" disabled><option value="owner" selected>★ Administrador principal</option></select>'
+      :'<select class="u-in f-role"'+dis+'><option value="user"'+(r.role==='user'?' selected':'')+'>Distribuidor</option><option value="tech"'+(r.role==='tech'?' selected':'')+'>Empleado</option>'+
+        ((own||r.role==='admin')?'<option value="admin"'+(r.role==='admin'?' selected':'')+'>Administrador</option>':'')+'</select>';
+    return '<tr data-id="'+r.id+'"><td><b>'+(r.role==='owner'?'★ ':'')+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+(r.telefono?'<br>📞 '+esc(r.telefono):'')+'</div></td>'+
+    '<td><input class="u-in f-emp" value="'+esc(r.empresa||'')+'" placeholder="—" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
+    '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="'+(lock?'—':'Sin asignar')+'" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
+    '<td>'+roleSel+'</td>'+
+    '<td>'+(lock?'<span class="sub">'+esc(r.departamento||'—')+'</span>':'<select class="u-in f-dep"'+(isStaffRole(r.role)?'':' disabled')+'><option value="">'+(isStaffRole(r.role)?'— elegir —':'—')+'</option>'+DEPTS.map(d=>'<option'+(r.departamento===d?' selected':'')+'>'+d+'</option>').join('')+'</select>')+'</td>'+
+    '<td><select class="u-in f-st"'+dis+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
+    '<td class="sub" style="white-space:nowrap" title="Las contraseñas se guardan cifradas (hash irreversible): nadie puede verlas, ni siquiera un administrador. Usa «Restablecer contraseña».">🔒 ••••••••<div style="font-size:11px">cifrada</div></td>'+
+    '<td class="sub" style="white-space:nowrap">'+U.fmtDate(r.created_at)+'</td>'+
+    '<td>'+(lock&&!(ed&&self)?'<span class="sub">'+(ed?(r.role==='owner'?'Protegido':'Solo el principal'):'Solo consulta')+'</span>':
+      '<div class="acts">'+(r.status!=='approved'&&!self&&!lock?'<button class="btn sm ok" data-a="ok">✔ Aprobar</button> ':'')+(r.status==='pending'&&!self&&!lock?'<button class="btn sm bad" data-a="no">✖</button> ':'')+
+      (lock?'':'<button class="btn sm" data-a="pw" title="Envía al usuario un correo para crear una contraseña nueva">🔑 Restablecer contraseña</button>'+(own?'<button class="btn sm bad" data-a="del" title="Eliminar usuario">🗑 Eliminar</button>':''))+'</div>')+'</td></tr>';
+  }).join('');
+  $('empty').style.display=list.length?'none':'';bar();
+}
+function rowVals(tr){const d=tr.querySelector('.f-dep');const v={empresa:tr.querySelector('.f-emp').value.trim(),distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
+  if(d)v.departamento=isStaffRole(v.role)?(d.value||null):null;return v;}
+function dirty(tr){
+  const r=rows.find(x=>x.id===tr.dataset.id),v=rowVals(tr);
+  const ch=(v.empresa||'')!==(r.empresa||'')||(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
+  tr.classList.toggle('chg',ch);bar();
+}
+function bar(){const n=document.querySelectorAll('tr.chg').length;$('apbar').style.display=n?'flex':'none';$('ap-n').textContent=n;}
+async function save(tr,patch){
+  const id=tr.dataset.id;
+  try{
+    const res=await A.rest('profiles?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:patch,prefer:'return=representation'});
+    if(!res||!res.length)throw new Error('No se pudo guardar (permisos).');
+    Object.assign(rows.find(x=>x.id===id),res[0]);render();U.toast('Guardado','ok');
+  }catch(e){U.toast(e.message,'err');}
+}
+document.addEventListener('input',e=>{const tr=e.target.closest('tr[data-id]');if(tr)dirty(tr);});
+document.addEventListener('change',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;
+  if(e.target.classList.contains('f-role')){const d=tr.querySelector('.f-dep');if(d){const st=isStaffRole(e.target.value);d.disabled=!st;d.options[0].textContent=st?'— elegir —':'—';if(!st)d.value='';}}
+  dirty(tr);});
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return;}
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const tr=b.closest('tr'),v=rowVals(tr),r=rows.find(x=>x.id===tr.dataset.id);
+  const needDep=x=>(x.role==='tech'||x.role==='admin')&&!x.departamento;
+  if(b.dataset.a==='save'){if(needDep(v)){U.toast('Elige el departamento del empleado','err');return;}return save(tr,v);}
+  if(b.dataset.a==='ok'){
+    if(needDep(v)){U.toast('Antes de aprobar, elige el departamento en el que trabaja','err');tr.querySelector('.f-dep').focus();return;}
+    if(v.role==='user'&&!v.distribuidor&&!confirm('Este usuario no tiene distribuidor asignado, así que "Mis RMAs" le saldrá vacío.\n¿Aprobar de todos modos?'))return;
+    return save(tr,Object.assign(v,{status:'approved'}));
+  }
+  if(b.dataset.a==='pw'){
+    if(!confirm('¿Enviar a '+r.email+' un correo para restablecer su contraseña?\n\nSu contraseña actual dejará de servir en cuanto cree la nueva.'))return;
+    try{await A.recover(r.email);U.toast('Enviado el enlace de restablecimiento a '+r.email,'ok');PortalRoles.log('usuarios','restablecer contraseña',{email:r.email});}
+    catch(e){U.toast('No se pudo enviar: '+e.message,'err');}
+    return;
+  }
+  if(b.dataset.a==='del'){
+    if(!PortalRoles.isOwner(me)){U.toast('Solo el administrador principal puede eliminar cuentas','err');return;}
+    delId=r.id;$('del-who').textContent=(r.nombre||'—')+' · '+r.email;U.openOv('ov-del');
+    return;
+  }
+  if(b.dataset.a==='no'){if(confirm('¿Rechazar la solicitud de '+(r.email)+'?'))return save(tr,Object.assign(v,{status:'rejected'}));}
+});
+async function loadDists(){
+  try{
+    const d=await A.rest('epelsa_data?key=eq.rma_all&select=value');
+    let cat=d&&d[0]&&d[0].value&&d[0].value.epelsa_rma_catalog;
+    if(typeof cat==='string')cat=JSON.parse(cat);
+    const used=new Set((cat&&cat.distribuidores)||[]);
+    try{let arr=d[0].value.epelsa_rma_data;if(typeof arr==='string')arr=JSON.parse(arr);(arr||[]).forEach(r=>r.cliente&&used.add(r.cliente));}catch(e){}
+    $('dl-dist').innerHTML=[...used].sort((a,b)=>a.localeCompare(b,'es')).map(v=>'<option value="'+esc(v)+'">').join('');
+  }catch(e){}
+}
+async function load(){
+  try{rows=await A.rest('profiles?select=*&order=created_at.desc');render();}
+  catch(e){U.toast('No se pudieron cargar los usuarios: '+e.message,'err');}
+}
+$('ap-no').onclick=()=>{render();};
+$('ap-ok').onclick=async()=>{
+  const trs=[...document.querySelectorAll('tr.chg')];if(!trs.length)return;
+  const jobs=trs.map(tr=>({tr,id:tr.dataset.id,v:rowVals(tr)}));
+  const bad=jobs.find(j=>(j.v.role==='tech'||j.v.role==='admin')&&!j.v.departamento);
+  if(bad){U.toast('Elige el departamento del empleado antes de aplicar','err');bad.tr.querySelector('.f-dep').focus();return;}
+  const btn=$('ap-ok');btn.disabled=true;let ok=0,err=null;
+  for(const j of jobs){
+    try{
+      const res=await A.rest('profiles?id=eq.'+encodeURIComponent(j.id),{method:'PATCH',body:j.v,prefer:'return=representation'});
+      if(!res||!res.length)throw new Error('No se pudo guardar (permisos).');
+      Object.assign(rows.find(x=>x.id===j.id),res[0]);ok++;
+    }catch(e){err=e.message;}
+  }
+  btn.disabled=false;render();
+  if(err)U.toast((ok?ok+' aplicado(s). ':'')+'Error: '+err,'err');else U.toast(ok+' cambio(s) aplicado(s)','ok');
+};
+$('del-no').onclick=()=>U.closeOv('ov-del');
+$('ov-del').addEventListener('click',e=>{if(e.target.id==='ov-del')U.closeOv('ov-del');});
+$('del-yes').onclick=async()=>{
+  const r=rows.find(x=>x.id===delId);if(!r)return;const btn=$('del-yes');btn.disabled=true;
+  try{
+    await A.rest('rpc/eliminar_usuario',{method:'POST',body:{uid:r.id}});
+    rows=rows.filter(x=>x.id!==r.id);U.closeOv('ov-del');render();U.toast('Usuario eliminado','ok');
+  }catch(e){U.closeOv('ov-del');U.toast('No se pudo eliminar: '+e.message,'err');}
+  finally{btn.disabled=false;}
+};
+$('q').oninput=render;$('reload').onclick=async()=>{await load();U.toast('Actualizado');};
+(async()=>{
+  me=await A.guard({roles:PortalRoles.STAFF});
+  U.header({title:'GRUPO EPELSA',sub:'Gestión de usuarios y permisos',icon:'👥',me,back:true});
+  await load();
+  if(!rows.some(r=>r.status==='pending'))filt='all';
+  render();loadDists();
+})();
+</script>
+</body>
+</html>
