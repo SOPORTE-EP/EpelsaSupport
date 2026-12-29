@@ -10,8 +10,8 @@
 
 // ── Conexión (clave pública "publishable": es seguro que esté en la web) ──
 const CFG = {
-  url: 'PEGA_AQUI_LA_URL_DE_TU_PROYECTO',
-  key: 'PEGA_AQUI_LA_CLAVE_PUBLISHABLE'
+  url: 'https://awkqvjgurwkzufftusep.supabase.co',
+  key: 'sb_publishable_dmc32oeIrr0ZtpYOQ6VCVQ_JMipiDj8'
 };
 // ⚠ CONFIGURACIÓN: sustituye los dos valores de arriba (Supabase → Project Settings → API / API Keys).
 //   URL:   https://xxxxxxxx.supabase.co            Clave: sb_publishable_…  (NUNCA la sb_secret_ / service_role)
