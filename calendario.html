@@ -311,6 +311,7 @@ body{transition:background-color .3s,color .3s}
     <button class="nb ng" id="btnSol" onclick="sv('s')">📝 Solicitudes</button>
     <button class="nb ng" id="btnList" onclick="sv('l')">📋 Resumen</button>
     <button class="nb ng" id="btnUsers" onclick="sv('u')">👥 Usuarios</button>
+    <button class="nb ng" id="btnAj" style="display:none" onclick="openAjustes()" title="Ajustes: festivos, departamentos, empleados y solicitudes">⚙ Ajustes</button>
     <div class="pal-wrap">
       <button class="nb ng pal-btn" id="pal-btn" onclick="togglePalMenu(event)" title="Colores y modo día/noche" aria-haspopup="true" aria-expanded="false">🎨</button>
       <div class="pal-menu" id="pal-menu" onclick="event.stopPropagation()">
@@ -460,6 +461,7 @@ body{transition:background-color .3s,color .3s}
       <div class="fg">
         <label>Usuario</label>
         <select id="ev-user" onchange="refreshHourChips()"></select>
+        <label id="ev-oth-wrap" style="display:none;margin-top:6px;font-weight:500;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--muted);cursor:pointer"><input type="checkbox" id="ev-oth" onchange="fillEvUsers(null,true);if(typeof refreshHourChips==='function')refreshHourChips()" style="width:auto;margin-right:6px">Registrar para otro empleado</label>
       </div>
       <div class="fg">
         <label>Tipo de solicitud</label>
@@ -571,6 +573,35 @@ body{transition:background-color .3s,color .3s}
 </div>
 
 <!-- ══ OVERLAY: CONFIRMAR ELIMINACIÓN ══ -->
+<!-- ⚙ AJUSTES (administradores) -->
+<div class="overlay" id="aj-overlay">
+  <div class="mbox" style="max-width:860px;width:96vw;max-height:90vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+      <h3 style="margin:0">⚙ Ajustes del calendario</h3>
+      <button class="mcancel" onclick="closeOverlay('aj-overlay')">✕ Cerrar</button>
+    </div>
+    <div id="aj-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;border-bottom:1px solid var(--bdr);padding-bottom:10px">
+      <button class="aj-tab on" data-t="fest">📌 Festivos</button>
+      <button class="aj-tab" data-t="dep">🏢 Departamentos</button>
+      <button class="aj-tab" data-t="emp">👥 Empleados</button>
+      <button class="aj-tab" data-t="sol">📝 Solicitudes</button>
+    </div>
+    <div id="aj-body" style="overflow:auto;flex:1;min-height:260px"></div>
+  </div>
+</div>
+<style>
+.aj-tab{padding:7px 14px;border:1px solid var(--bdr);border-radius:20px;background:var(--surf);color:var(--txt);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif}
+.aj-tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.aj-t{width:100%;border-collapse:collapse;font-size:13px}
+.aj-t th{text-align:left;padding:7px 8px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--bdr)}
+.aj-t td{padding:7px 8px;border-bottom:1px solid var(--bdr)}
+.aj-t tr.off td{opacity:.5}
+.aj-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.aj-row select,.aj-row input{padding:7px 10px;border:1px solid var(--bdr);border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;background:var(--surf);color:var(--txt)}
+.aj-b{padding:6px 11px;border:1px solid var(--bdr);border-radius:8px;background:var(--surf);color:var(--txt);cursor:pointer;font-size:12px}
+.aj-b.red{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.aj-note{font-size:12px;color:var(--muted);margin:8px 0}
+</style>
 <div class="overlay" id="del-overlay">
   <div class="mbox" style="max-width:380px">
     <h3>⚠️ Confirmar eliminación</h3>
@@ -698,10 +729,10 @@ function countWorkingDays(start,end){
 // ══════ STORAGE ══════
 let _scope=null; // null = ve todo (administradores). Texto = solo ese departamento (empleados)
 function getUsersRaw(){try{return JSON.parse(localStorage.getItem(LS_USERS)||'[]');}catch{return[];}}
-function getUsers(){const a=getUsersRaw();return _scope===null?a:a.filter(u=>u.dept===_scope);}
+function getUsers(){const a=getUsersRaw().filter(u=>!u.hidden);return _scope===null?a:a.filter(u=>u.dept===_scope);}
 function saveUsers(d){localStorage.setItem(LS_USERS,JSON.stringify(d));sbSync();}
-function getEvents(){let a;try{a=JSON.parse(localStorage.getItem(LS_EVENTS)||'[]');}catch{a=[];}
-  if(_scope===null)return a;const ids=new Set(getUsers().map(u=>u.id));return a.filter(e=>ids.has(e.userId));}
+function getEventsAll(){let a;try{a=JSON.parse(localStorage.getItem(LS_EVENTS)||'[]');}catch{a=[];}return a;}
+function getEvents(){const a=getEventsAll();const ids=new Set(getUsers().map(u=>u.id));return a.filter(e=>ids.has(e.userId));}
 function saveEvents(d){localStorage.setItem(LS_EVENTS,JSON.stringify(d));sbSync();}
 function getManualHolidays(){try{return JSON.parse(localStorage.getItem(LS_HOLIDAYS)||'[]');}catch{return[];}}
 function saveManualHolidays(d){localStorage.setItem(LS_HOLIDAYS,JSON.stringify(d));sbSync();}
@@ -999,7 +1030,7 @@ function toggleLegend(e){
 }
 document.addEventListener('click',()=>{document.getElementById('legend-popup')?.classList.remove('open');});
 
-const DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
+let DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
 
 function getActiveDepts(){
   const used=new Set(getUsers().map(u=>u.dept).filter(Boolean));
@@ -1199,7 +1230,7 @@ function quickDeleteEvent(id){
   if(!ev)return;
   document.getElementById('del-desc').textContent=`¿Eliminar esta solicitud (${evLabel(ev.type)}, ${fmt(ev.start)})?`;
   document.getElementById('del-confirm-btn').onclick=()=>{
-    saveEvents(getEvents().filter(e=>e.id!==id));
+    saveEvents(getEventsAll().filter(e=>e.id!==id));
     closeOverlay('del-overlay');showToast('Solicitud eliminada');
     renderSolicitudes();if(_currentView==='c')renderCalendar();if(_currentView==='l')renderSummary();
   };
@@ -1326,12 +1357,33 @@ function calcMedicaHours(userId,year){
 // ══════ EVENT CRUD ══════
 let _editEventId=null, _selectedHours=1;
 
+// Usuario del calendario que corresponde a la cuenta con la sesión iniciada
+function myCalUser(){
+  const me=window.__portalMeData;if(!me)return null;const all=getUsersRaw();
+  return all.find(x=>x.uid&&x.uid===me.id)||all.find(x=>x.email&&me.email&&x.email.toLowerCase()===me.email.toLowerCase())||null;
+}
+// En «Usuario» solo aparece el propio; los administradores pueden marcar «Registrar para otro empleado»
+let _evSel=null;
+function fillEvUsers(selId,keepCurrent){
+  const sel=document.getElementById('ev-user'),chk=document.getElementById('ev-oth'),wrap=document.getElementById('ev-oth-wrap');
+  const me=window.__portalMeData||{},adm=me.role==='owner'||me.role==='admin',mine=myCalUser(),all=getUsers();
+  if(keepCurrent)_evSel=sel.value;else if(selId!==undefined)_evSel=selId;
+  if(wrap)wrap.style.display=(adm&&mine)?'':'none';
+  if(chk&&!keepCurrent&&mine&&_evSel&&_evSel!==mine.id)chk.checked=true;
+  let list=all;
+  if(mine&&!(adm&&chk&&chk.checked))list=all.filter(u=>u.id===mine.id);
+  if(!list.length)list=all;
+  if(_evSel&&!list.some(u=>u.id===_evSel))list=list.concat(all.filter(u=>u.id===_evSel));
+  const pick=(_evSel&&list.some(u=>u.id===_evSel))?_evSel:(mine&&list.some(u=>u.id===mine.id)?mine.id:(list[0]||{}).id);
+  sel.innerHTML=list.map(u=>`<option value="${u.id}"${u.id===pick?' selected':''}>${esc(u.name)}</option>`).join('');
+}
+
 function openAddEvent(prefillDate,prefillUser){
   _editEventId=null;
   document.getElementById('event-overlay-title').textContent='➕ Nueva solicitud';
   document.getElementById('ev-del-btn').style.display='none';
-  const users=getUsers();
-  document.getElementById('ev-user').innerHTML=users.map(u=>`<option value="${u.id}"${u.id===prefillUser?' selected':''}>${esc(u.name)}</option>`).join('');
+  {const c=document.getElementById('ev-oth');if(c)c.checked=false;}
+  fillEvUsers(prefillUser||null);
   document.getElementById('ev-type').value='vacaciones';
   const dt=prefillDate||today();
   document.getElementById('ev-start').value=dt;
@@ -1347,8 +1399,8 @@ function editEvent(id){
   _editEventId=id;
   document.getElementById('event-overlay-title').textContent='✏️ Editar solicitud';
   document.getElementById('ev-del-btn').style.display='inline-flex';
-  const users=getUsers();
-  document.getElementById('ev-user').innerHTML=users.map(u=>`<option value="${u.id}"${u.id===ev.userId?' selected':''}>${esc(u.name)}</option>`).join('');
+  {const c=document.getElementById('ev-oth');if(c)c.checked=false;}
+  fillEvUsers(ev.userId);
   document.getElementById('ev-type').value=ev.type;
   document.getElementById('ev-start').value=ev.start;
   document.getElementById('ev-end').value=ev.end||ev.start;
@@ -1435,7 +1487,7 @@ function saveEvent(){
     }
   }
 
-  const all=getEvents();
+  const all=getEventsAll();
   if(_editEventId){
     const idx=all.findIndex(e=>e.id===_editEventId);
     if(idx>=0)all[idx]={...all[idx],type,start,end,userId,hours,notes};
@@ -1455,7 +1507,7 @@ function deleteCurrentEvent(){
   const id=_editEventId;
   document.getElementById('del-desc').textContent='¿Eliminar esta solicitud? Esta acción no se puede deshacer.';
   document.getElementById('del-confirm-btn').onclick=()=>{
-    saveEvents(getEvents().filter(e=>e.id!==id));
+    saveEvents(getEventsAll().filter(e=>e.id!==id));
     closeOverlay('del-overlay');showToast('Solicitud eliminada');
     if(_currentView==='c')renderCalendar();
     if(_currentView==='s')renderSolicitudes();
@@ -1529,7 +1581,7 @@ function saveUser(){
   const year=parseInt(document.getElementById('usr-year').value)||new Date().getFullYear();
   const color=getSelectedColor();
   if(!name){showToast('El nombre es obligatorio','err');return;}
-  const all=getUsers();
+  const all=getUsersRaw();
   if(_editUserId){
     const idx=all.findIndex(u=>u.id===_editUserId);
     if(idx>=0)all[idx]={...all[idx],name,dept,email,vacDays,asuntoHours,medicaHours,year,color};
@@ -1544,8 +1596,8 @@ function deleteCurrentUser(){
   const u=getUsers().find(x=>x.id===id);
   document.getElementById('del-desc').textContent=`¿Eliminar el usuario "${u?.name}"? También se eliminarán sus solicitudes.`;
   document.getElementById('del-confirm-btn').onclick=()=>{
-    saveUsers(getUsers().filter(x=>x.id!==id));
-    saveEvents(getEvents().filter(e=>e.userId!==id));
+    saveUsers(getUsersRaw().filter(x=>x.id!==id));
+    saveEvents(getEventsAll().filter(e=>e.userId!==id));
     closeOverlay('del-overlay');showToast('Usuario eliminado');
     renderUsers();renderCalendar();populateCalUserFilter();
   };
@@ -1933,12 +1985,13 @@ async function cancelarPet(id){
 // ══════ EMPLEADOS DEL PORTAL ↔ CALENDARIO (v2.1) ══════
 // Cada empleado/administrador con departamento aparece solo en el calendario (nombre, departamento, correo).
 // Los administradores ven todos los departamentos; un empleado solo ve el suyo.
-const _DEPS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
 async function empSync(){
   const me=window.__portalMeData;if(!me)return;
   const adm=me.role==='owner'||me.role==='admin';
   _scope=adm?null:(me.departamento||'\u0000');
   _myDept=me.departamento||'';
+  const bj=document.getElementById('btnAj');if(bj)bj.style.display=adm?'':'none';
+  await loadDepts();
   deptBanner(me);
   if(!adm)return;
   let profs=[];
@@ -1960,10 +2013,142 @@ async function empSync(){
   });
   if(changed){saveUsers(all);if(added)showToast(added+' empleado'+(added>1?'s añadidos':' añadido')+' automáticamente al calendario ✓');}
 }
+// ══════ ⚙ AJUSTES (administrador principal y administradores) ══════
+let _ajTab='fest', _ajYear=new Date().getFullYear(), _ajProfs=null, _ajDepErr='', _ajSolY='', _ajSolU='';
+const _ajMe=()=>window.__portalMeData||{};
+const _ajOwner=()=>_ajMe().role==='owner';
+const _ajAdm=()=>['owner','admin'].includes(_ajMe().role);
+function ajLog(a,d){try{window.PortalRoles&&PortalRoles.log('calendario',a,d);}catch(e){}}
+async function loadDepts(){
+  try{const r=await _PA().rest('cal_departamentos?select=nombre&order=orden.asc,nombre.asc');
+    if(Array.isArray(r)&&r.length){DEPTS=r.map(x=>x.nombre);_ajDepErr='';}}
+  catch(e){_ajDepErr=String(e&&e.message||e);}
+}
+function openAjustes(t){
+  if(!_ajAdm())return;
+  _ajTab=t||_ajTab;_ajProfs=null;
+  document.getElementById('aj-overlay').classList.add('open');
+  ajRender();
+}
+function ajGo(t){_ajTab=t;ajRender();}
+function ajConfirm(msg,fn){
+  document.getElementById('del-desc').textContent=msg;
+  document.getElementById('del-confirm-btn').onclick=()=>{closeOverlay('del-overlay');fn();};
+  document.getElementById('del-overlay').classList.add('open');
+}
+function ajRefreshAll(){try{populateAllDeptFilters();renderUsers();renderCalendar();if(_currentView==='s')renderSolicitudes();if(_currentView==='l')renderSummary();populateCalUserFilter();}catch(e){}}
+async function ajRender(){
+  document.querySelectorAll('#aj-tabs .aj-tab').forEach(b=>b.classList.toggle('on',b.dataset.t===_ajTab));
+  const body=document.getElementById('aj-body');
+  if(_ajTab==='fest')body.innerHTML=ajFest();
+  else if(_ajTab==='emp')body.innerHTML=ajEmp();
+  else if(_ajTab==='sol')body.innerHTML=ajSol();
+  else{
+    body.innerHTML='<div class="aj-note">Cargando…</div>';
+    if(!_ajProfs){try{_ajProfs=await _PA().rest('profiles?select=departamento&status=eq.approved')||[];}catch(e){_ajProfs=[];}}
+    if(_ajTab==='dep')body.innerHTML=ajDep();
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#aj-tabs .aj-tab');if(b)ajGo(b.dataset.t);});
+// ── Festivos
+function ajFest(){
+  const ys=[];for(let y=new Date().getFullYear()-1;y<=new Date().getFullYear()+2;y++)ys.push(y);
+  const list=getManualHolidays().filter(h=>(h.date||'').startsWith(String(_ajYear))).sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="aj-row"><label>Año</label><select onchange="_ajYear=+this.value;ajRender()">${ys.map(y=>`<option${y===_ajYear?' selected':''}>${y}</option>`).join('')}</select>
+    <button class="mconfirm green" onclick="openAddHoliday('${_ajYear}-01-01')">➕ Añadir festivo</button></div>
+    ${list.length?`<table class="aj-t"><tr><th>Fecha</th><th>Festivo</th><th>Tipo</th><th></th></tr>${list.map(h=>`<tr><td>${fmt(h.date)}</td><td>${esc(h.name)}</td><td>${h.type==='madrid'?'Regional':'Nacional'}</td><td style="text-align:right;white-space:nowrap"><button class="aj-b" onclick="editHoliday('${h.id}')">✏️ Editar</button>${_ajOwner()?` <button class="aj-b red" onclick="ajDelHol('${h.id}')">🗑️</button>`:''}</td></tr>`).join('')}</table>`:'<div class="aj-note">No hay festivos añadidos en '+_ajYear+'.</div>'}
+    <div class="aj-note">Los festivos se ven en el calendario de todos. ${_ajOwner()?'':'Solo el Administrador principal puede eliminarlos.'}</div>`;
+}
+function ajDelHol(id){
+  if(!_ajOwner())return;const h=getManualHolidays().find(x=>x.id===id);if(!h)return;
+  ajConfirm(`¿Eliminar el festivo "${h.name}" (${fmt(h.date)})?`,()=>{saveManualHolidays(getManualHolidays().filter(x=>x.id!==id));ajLog('Festivo eliminado',h.name+' '+h.date);showToast('Festivo eliminado');renderCalendar();ajRender();});
+}
+// ── Departamentos
+function ajDep(){
+  const cnt={};getUsersRaw().forEach(u=>{if(u.dept)cnt[u.dept]=(cnt[u.dept]||0)+1;});
+  const pc={};(_ajProfs||[]).forEach(p=>{if(p.departamento)pc[p.departamento]=(pc[p.departamento]||0)+1;});
+  const names=[...new Set([...DEPTS,...Object.keys(cnt),...Object.keys(pc)])];
+  return `${_ajDepErr?'<div class="aj-note" style="color:#b91c1c">No se pudo leer la lista de la base de datos ('+esc(_ajDepErr)+'). Ejecuta supabase_calendario_ajustes.sql. Mientras tanto se usa la lista por defecto y no se puede editar.</div>':''}
+    <div class="aj-row"><input id="aj-newdep" maxlength="60" placeholder="Nuevo departamento…"><button class="mconfirm green" onclick="ajAddDep()">➕ Añadir</button></div>
+    <table class="aj-t"><tr><th>Departamento</th><th style="text-align:center">Personas</th><th></th></tr>${names.map(n=>{const c=Math.max(cnt[n]||0,pc[n]||0);return `<tr><td>${esc(n)}</td><td style="text-align:center">${c}</td><td style="text-align:right;white-space:nowrap"><button class="aj-b" data-n="${esc(n)}" onclick="ajRenDep(this.dataset.n)">✏️ Renombrar</button>${_ajOwner()?` <button class="aj-b red" data-n="${esc(n)}" data-c="${c}" onclick="ajDelDep(this.dataset.n,+this.dataset.c)">🗑️</button>`:''}</td></tr>`;}).join('')}</table>
+    <div class="aj-note">Solo se puede eliminar un departamento sin personas asignadas${_ajOwner()?'':' y únicamente lo hace el Administrador principal'}. Al renombrarlo se actualizan las personas que lo usan.</div>`;
+}
+async function ajAddDep(){
+  const i=document.getElementById('aj-newdep');const n=(i.value||'').trim();if(!n){showToast('Escribe un nombre','err');return;}
+  if(DEPTS.some(d=>d.toLowerCase()===n.toLowerCase())){showToast('Ya existe','err');return;}
+  try{await _PA().rest('cal_departamentos',{method:'POST',body:{nombre:n,orden:(DEPTS.length+1)*10}});await loadDepts();ajLog('Departamento añadido',n);showToast('Departamento añadido ✓');ajRefreshAll();ajRender();}
+  catch(e){showToast(e.message||'Error','err');}
+}
+async function ajRenDep(old){
+  const n=(prompt('Nuevo nombre para "'+old+'":',old)||'').trim();if(!n||n===old)return;
+  if(DEPTS.some(d=>d!==old&&d.toLowerCase()===n.toLowerCase())){showToast('Ya existe','err');return;}
+  try{await _PA().rpc('cal_dep_rename',{viejo:old,nuevo:n});
+    const all=getUsersRaw();all.forEach(u=>{if(u.dept===old)u.dept=n;});saveUsers(all);
+    await loadDepts();_ajProfs=null;ajLog('Departamento renombrado',old+' → '+n);showToast('Renombrado ✓');ajRefreshAll();ajRender();}
+  catch(e){showToast(e.message||'Error','err');}
+}
+function ajDelDep(n,c){
+  if(!_ajOwner())return;
+  if(c>0){showToast('Tiene '+c+' persona(s) asignada(s): muévelas antes','err');return;}
+  ajConfirm('¿Eliminar el departamento "'+n+'"?',async()=>{
+    try{await _PA().rest('cal_departamentos?nombre=eq.'+encodeURIComponent(n),{method:'DELETE'});await loadDepts();ajLog('Departamento eliminado',n);showToast('Departamento eliminado');ajRefreshAll();ajRender();}
+    catch(e){showToast(e.message||'Error','err');}
+  });
+}
+// ── Empleados
+function ajEmp(){
+  const us=getUsersRaw().slice().sort((a,b)=>(a.dept||'').localeCompare(b.dept||'')||(a.name||'').localeCompare(b.name||''));
+  const hid=us.filter(u=>u.hidden).length;
+  return `<div class="aj-note">El ojo decide quién aparece en el calendario, las solicitudes y el resumen. Un empleado oculto solo lo ven los administradores (aquí) y se puede reactivar cuando quieras. ${hid?'<b>'+hid+' oculto(s).</b>':''}</div>
+  <table class="aj-t"><tr><th></th><th>Empleado</th><th>Departamento</th><th style="text-align:center">Visible</th><th></th></tr>${us.map(u=>`<tr class="${u.hidden?'off':''}"><td><span class="color-dot" style="background:${u.color}"></span></td><td>${esc(u.name)}</td><td>${esc(u.dept||'—')}</td><td style="text-align:center"><button class="aj-b" title="${u.hidden?'Oculto: pulsa para mostrar':'Visible: pulsa para ocultar'}" onclick="ajToggleUser('${u.id}')">${u.hidden?'🚫 Oculto':'👁 Visible'}</button></td><td style="text-align:right">${_ajOwner()?`<button class="aj-b red" onclick="ajDelUser('${u.id}')">🗑️</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="aj-note">Sin empleados.</td></tr>'}</table>`;
+}
+function ajToggleUser(id){
+  const all=getUsersRaw();const u=all.find(x=>x.id===id);if(!u)return;
+  u.hidden=!u.hidden;if(!u.hidden)delete u.hidden;
+  saveUsers(all);ajLog(u.hidden?'Empleado oculto':'Empleado visible',u.name);ajRefreshAll();ajRender();
+}
+function ajDelUser(id){
+  if(!_ajOwner())return;const u=getUsersRaw().find(x=>x.id===id);if(!u)return;
+  const n=getEventsAll().filter(e=>e.userId===id).length;
+  ajConfirm(`¿Eliminar a "${u.name}"? También se eliminarán sus ${n} solicitud(es). Si solo quieres que no aparezca, usa Ocultar.`,()=>{
+    saveUsers(getUsersRaw().filter(x=>x.id!==id));saveEvents(getEventsAll().filter(e=>e.userId!==id));
+    ajLog('Empleado eliminado',u.name+' ('+n+' solicitudes)');showToast('Empleado eliminado');ajRefreshAll();ajRender();});
+}
+// ── Solicitudes
+function ajSolFiltered(){
+  return getEventsAll().filter(e=>(!_ajSolY||(e.start||'').startsWith(_ajSolY))&&(!_ajSolU||e.userId===_ajSolU));
+}
+function ajSol(){
+  const us=getUsersRaw(),um=Object.fromEntries(us.map(u=>[u.id,u]));
+  const ys=[...new Set(getEventsAll().map(e=>(e.start||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  if(_ajSolY&&!ys.includes(_ajSolY))_ajSolY='';
+  if(_ajSolU&&!um[_ajSolU])_ajSolU='';
+  const l=ajSolFiltered().sort((a,b)=>(b.start||'')<(a.start||'')?-1:1);
+  return `<div class="aj-row"><select onchange="_ajSolY=this.value;ajRender()"><option value="">Todos los años</option>${ys.map(y=>`<option${y===_ajSolY?' selected':''}>${y}</option>`).join('')}</select>
+   <select onchange="_ajSolU=this.value;ajRender()"><option value="">Todos los empleados</option>${us.map(u=>`<option value="${u.id}"${u.id===_ajSolU?' selected':''}>${esc(u.name)}</option>`).join('')}</select>
+   <b>${l.length}</b> solicitud(es)
+   ${_ajOwner()?`<button class="aj-b red" ${l.length?'':'disabled'} onclick="ajBulkDel()">🗑️ Eliminar las ${l.length} mostradas</button>`:''}</div>
+   <table class="aj-t"><tr><th>Empleado</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th style="text-align:center">Horas</th><th></th></tr>${l.slice(0,300).map(e=>`<tr><td>${esc((um[e.userId]||{}).name||'(eliminado)')}</td><td>${esc(evLabel(e.type))}</td><td>${fmt(e.start)}</td><td>${fmt(e.end)}</td><td style="text-align:center">${e.hours||''}</td><td style="text-align:right">${_ajOwner()?`<button class="aj-b red" onclick="ajDelEv('${e.id}')">🗑️</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="aj-note">Sin solicitudes con este filtro.</td></tr>'}</table>
+   ${l.length>300?'<div class="aj-note">Se muestran las 300 primeras; el borrado masivo afecta a todas las del filtro.</div>':''}
+   <div class="aj-note">${_ajOwner()?'Filtra por año y/o empleado y elimina de golpe, o borra de una en una.':'Solo el Administrador principal puede eliminar solicitudes.'}</div>`;
+}
+function ajDelEv(id){
+  if(!_ajOwner())return;const e=getEventsAll().find(x=>x.id===id);if(!e)return;
+  ajConfirm(`¿Eliminar esta solicitud (${evLabel(e.type)}, ${fmt(e.start)})?`,()=>{saveEvents(getEventsAll().filter(x=>x.id!==id));ajLog('Solicitud eliminada',evLabel(e.type)+' '+e.start);showToast('Solicitud eliminada');ajRefreshAll();ajRender();});
+}
+function ajBulkDel(){
+  if(!_ajOwner())return;const l=ajSolFiltered();if(!l.length)return;
+  const ids=new Set(l.map(e=>e.id));
+  const u=_ajSolU?(getUsersRaw().find(x=>x.id===_ajSolU)||{}).name:'todos los empleados';
+  ajConfirm(`Se van a eliminar ${l.length} solicitud(es) de ${u} (${_ajSolY||'todos los años'}). Esta acción no se puede deshacer. ¿Continuar?`,()=>{
+    saveEvents(getEventsAll().filter(x=>!ids.has(x.id)));ajLog('Borrado masivo de solicitudes',l.length+' · '+u+' · '+(_ajSolY||'todos los años'));
+    showToast(l.length+' solicitudes eliminadas');ajRefreshAll();ajRender();});
+}
+
 function deptBanner(me){
   const b=document.getElementById('dept-banner');if(!b)return;
   if(me.departamento){b.innerHTML='';return;}
-  b.innerHTML='<div class="sol-card" style="border-left:4px solid #f59e0b"><div class="sol-card-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">📌 Elige tu departamento para aparecer en el calendario</b><select id="mi-dept" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px"><option value="">— elegir —</option>'+_DEPS.map(d=>'<option>'+d+'</option>').join('')+'</select><button class="btn bb bs" onclick="setMiDept()">Guardar</button></div></div>';
+  b.innerHTML='<div class="sol-card" style="border-left:4px solid #f59e0b"><div class="sol-card-body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">📌 Elige tu departamento para aparecer en el calendario</b><select id="mi-dept" style="padding:7px 12px;border:1px solid var(--bdr);border-radius:8px"><option value="">— elegir —</option>'+DEPTS.map(d=>'<option>'+d+'</option>').join('')+'</select><button class="btn bb bs" onclick="setMiDept()">Guardar</button></div></div>';
 }
 async function setMiDept(){
   const v=document.getElementById('mi-dept').value;if(!v){showToast('Elige un departamento','err');return;}
@@ -1973,8 +2158,8 @@ async function setMiDept(){
 }
 </script>
 <script>window.__portalLite=1;</script>
-<script src="portal-ui.js?v=2026-12-28g"></script>
-<script src="portal-roles.js?v=2026-12-28g"></script>
+<script src="portal-ui.js?v=2026-12-29a"></script>
+<script src="portal-roles.js?v=2026-12-29a"></script>
 <script>PortalRoles.wire('calendario');</script>
 </body>
 </html>

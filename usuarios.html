@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuarios · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-28g">
+<link rel="stylesheet" href="portal.css?v=2026-12-29a">
 <style>
 
 .wrap{max-width:min(1760px,98vw)}
@@ -63,12 +63,12 @@ tr.chg td{background:var(--blight)}
 </div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-28g"></script>
-<script src="portal-ui.js?v=2026-12-28g"></script>
+<script src="portal-roles.js?v=2026-12-29a"></script>
+<script src="portal-ui.js?v=2026-12-29a"></script>
 <script>
 const $=id=>document.getElementById(id), U=PortalUI, esc=U.esc, A=PortalAuth;
 let me=null, rows=[], filt='pending', delId=null;
-const DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
+let DEPTS=['SAT','Soporte','Exportación','Expediciones','Comercial','Taller','Mantenimiento','Producción','Ingeniería','Desarrollo','Administración'];
 const isStaffRole=v=>v==='tech'||v==='admin'||v==='owner';
 const FILTERS=[['pending','Pendientes'],['approved','Aprobados'],['rejected','Rechazados'],['all','Todos']];
 const BADGE={pending:'b-amb',approved:'b-ok',rejected:'b-warn'}, LBL={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado'};
@@ -161,7 +161,8 @@ async function loadDists(){
   }catch(e){}
 }
 async function load(){
-  try{rows=await A.rest('profiles?select=*&order=created_at.desc');render();}
+  try{const d=await A.rest('cal_departamentos?select=nombre&order=orden.asc,nombre.asc').catch(()=>null);if(d&&d.length)DEPTS=d.map(x=>x.nombre);}catch(e){}
+  try{rows=await A.rest('profiles?select=*&order=created_at.desc');rows.forEach(r=>{if(r.departamento&&DEPTS.indexOf(r.departamento)<0)DEPTS.push(r.departamento);});render();}
   catch(e){U.toast('No se pudieron cargar los usuarios: '+e.message,'err');}
 }
 $('ap-no').onclick=()=>{render();};
