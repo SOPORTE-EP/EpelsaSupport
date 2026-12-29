@@ -3,6 +3,7 @@
 <head>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap">
 <meta charset="UTF-8">
+<link rel="icon" href="favicon.ico?v=2026-12-29m" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2026-12-29m"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-29m">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de Soporte · Grupo Epelsa</title>
 <link rel="stylesheet" href="portal.css?v=2026-12-29a">
@@ -169,7 +170,7 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.5');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.6');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};

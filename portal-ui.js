@@ -1,6 +1,11 @@
 /* Portal de Soporte · interfaz común: cabecera, temas de color, avisos */
 (function(){
 'use strict';
+/* Icono de la pestaña (favicon): logotipo de Epelsa en magenta */
+try{(function(){var h=document.head,v='2026-12-29m';
+  [].slice.call(h.querySelectorAll('link[rel~="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]')).forEach(function(l){l.remove();});
+  [['icon','favicon.ico','','any'],['icon','favicon-32.png','image/png','32x32'],['apple-touch-icon','apple-touch-icon.png','','180x180']].forEach(function(a){
+    var l=document.createElement('link');l.rel=a[0];l.href=a[1]+'?v='+v;if(a[2])l.type=a[2];if(a[3])l.setAttribute('sizes',a[3]);h.appendChild(l);});})();}catch(e){}
 const _PG='portal';
 const THEMES=[
   {id:'azul',   n:'Azul (original)',      g:'linear-gradient(135deg,#0c2461,#1a56db)', pal:['#1a56db','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#475569','#0d9488','#a16207']},
@@ -61,7 +66,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 const UI={
   version:'2026-12-16a',
-  appVersion:'2.14.5',
+  appVersion:'2.14.6',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
