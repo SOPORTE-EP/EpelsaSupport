@@ -95,7 +95,7 @@ var CFG={
               block:['deleteCurrentEvent','deleteCurrentHoliday','deleteCurrentUser','editEvent','editHoliday','editUser','openAddEvent','openAddEventForDate','openAddEventForUser','openAddHoliday','openAddUser','quickDeleteEvent','saveEvent','saveHoliday','saveUser','sbSaveConfig'],
               hide:['btnE','btn-logout','edit-mode-banner']},
   claves:    {label:'Passwords', flags:[],
-              block:['confirmBulkDel','confirmDel','genNew','openBulkDel','openDel','sbSaveConfig','importHist'],
+              block:['confirmBulkDel','confirmDel','genNew','openBulkDel','openDel','sbSaveConfig'],
               hide:['btnE','btnF','btn-logout'],
               allow:[],mine:true}
 };

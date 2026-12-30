@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Base de datos · Portal de Soporte</title>
-<link rel="stylesheet" href="portal.css?v=2026-12-28g">
+<link rel="stylesheet" href="portal.css?v=2026-12-29a">
 <style>
 .wrap2{max-width:900px;margin:0 auto;display:grid;gap:16px}
 .card2{padding:20px}
@@ -24,6 +24,12 @@ table.ck td:last-child{text-align:right;color:var(--muted);white-space:nowrap}
 textarea{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:84px}
 ol{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px}
+.bk .btn{justify-content:center}
+.warn{background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:8px}.okb{background:#dcfce7;color:#166534;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:8px}
+body.dark .warn{background:#78350f;color:#fde68a}body.dark .okb{background:#14532d;color:#bbf7d0}
+.mini{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.keys label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -36,6 +42,40 @@ ol{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
     <button class="btn" id="re" style="margin-left:auto">↻ Comprobar ahora</button></div>
   <div class="kv" id="kv"></div>
   <table class="ck" id="ck"></table>
+</div>
+
+<div class="card card2">
+  <h3>💾 Copia de seguridad completa</h3>
+  <div id="bk-last" class="mini">Comprobando la última copia…</div>
+  <p class="mini">Descarga en un solo archivo JSON los datos del portal: usuarios (perfiles), incidencias y mensajes, solicitudes de RMA, RMAs, calendario, hojas de claves, chat, documentación, soluciones, formaciones y registro de actividad.</p>
+  <div class="bk"><button class="btn pri" id="bk-full">💾 Descargar copia completa</button></div>
+  <div id="bk-res"></div>
+  <div class="warn" style="margin-top:12px"><b>No incluye</b> los archivos subidos (adjuntos, PDF de documentación, vídeos, imágenes de Soluciones), que están en Storage, ni las contraseñas, que Supabase guarda cifradas y no se pueden exportar. Para migrar a otro proyecto, los usuarios deben volver a registrarse y el administrador principal les reasigna el rol.</div>
+</div>
+
+<div class="card card2">
+  <h3>🔐 Hojas de claves</h3>
+  <div id="hc-info" class="mini">Cargando…</div>
+  <div class="bk">
+    <button class="btn" id="hc-json">⬇ Exportar (JSON)</button>
+    <button class="btn" id="hc-csv">⬇ Exportar (CSV para Excel)</button>
+    <button class="btn pri" id="hc-imp">⬆ Importar (añadir las que falten)</button>
+    <button class="btn" id="hc-rep" style="color:#b91c1c">⚠ Restaurar (sustituir todo)</button>
+  </div>
+  <input type="file" id="hc-file" accept=".json,application/json" style="display:none">
+  <p class="mini"><b>Importar</b> añade solo los registros que no existan (nunca borra ni modifica lo que ya hay): sirve para cargar <code>claves_historico.json</code> o una exportación anterior. <b>Restaurar</b> deja las hojas exactamente como el archivo (antes descarga una copia de lo actual por seguridad). Formato del JSON: <code>{"PCSCALE":[…],"EUROSC":[…],"CYBORI":[…],"ENERGY":[…]}</code>.</p>
+  <div id="hc-res"></div>
+</div>
+
+<div class="card card2">
+  <h3>♻️ Restaurar RMAs, calendario y hojas desde una copia completa</h3>
+  <p class="mini">Elige un archivo <code>copia_portal_….json</code> y marca qué quieres recuperar. Antes de sustituir descarga automáticamente lo que hay ahora.</p>
+  <div class="row"><button class="btn" id="rs-pick">📂 Elegir copia…</button><span class="mini" id="rs-name"></span></div>
+  <input type="file" id="rs-file" accept=".json,application/json" style="display:none">
+  <div class="keys" id="rs-keys"></div>
+  <div class="row"><button class="btn" id="rs-go" style="display:none;color:#b91c1c">♻️ Restaurar lo marcado</button></div>
+  <div id="rs-res"></div>
+  <p class="mini">Incidencias, chat, perfiles y demás tablas se conservan dentro de la copia, pero se restauran desde el SQL Editor de Supabase (te lo preparo si lo necesitas).</p>
 </div>
 
 <div class="card card2">
@@ -58,7 +98,7 @@ ol{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
 <div class="card card2">
   <h3>📋 Pasos para cambiar de base de datos</h3>
   <ol>
-    <li><b>Copia de seguridad</b> de la actual: <a href="actividad.html">Registro de actividad → Copia de seguridad</a>.</li>
+    <li><b>Copia de seguridad</b> de la actual: tarjeta «Copia de seguridad completa» de esta misma página.</li>
     <li>Crea el proyecto nuevo en Supabase y ejecuta en su <i>SQL Editor</i> el archivo <code>supabase_UNIFICADO.sql</code>: contiene todos los scripts en el orden correcto y se puede repetir sin problema.</li>
     <li>En <i>Authentication → URL Configuration</i> pon la dirección web donde alojes el portal.</li>
     <li>Regístrate en el portal nuevo y conviértete en administrador principal (<code>update public.profiles set role='owner', status='approved' where email='tu_correo';</code>).</li>
@@ -71,8 +111,8 @@ ol{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
 </div></main>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
-<script src="portal-roles.js?v=2026-12-28g"></script>
-<script src="portal-ui.js?v=2026-12-28g"></script>
+<script src="portal-roles.js?v=2026-12-29a"></script>
+<script src="portal-ui.js?v=2026-12-29a"></script>
 <script>
 const U=PortalUI,A=PortalAuth,$=id=>document.getElementById(id),esc=U.esc;
 const TABLES=['profiles','incidencias','incidencia_msgs','rma_solicitudes','epelsa_data','cal_peticiones','repo_items','chat_conv','chat_mensajes','incidencia_hist','actividad'];
@@ -128,10 +168,127 @@ $('n-test').onclick=async()=>{
   }
 };
 $('n-copy').onclick=()=>{$('n-snip').select();try{document.execCommand('copy');U.toast('Copiado','ok');}catch(e){}};
+
+// ═════ COPIAS DE SEGURIDAD ═════
+const BK_TABLES=['epelsa_data','profiles','incidencias','incidencia_msgs','incidencia_adjuntos','incidencia_hist','rma_solicitudes','cal_peticiones','cal_departamentos','repo_items','doc_modelos','soluciones','formaciones','formaciones_cat','chat_conv','chat_hilos','chat_mensajes','chat_msgs','portal_config','actividad'];
+const HC_TABS={PCSCALE:'PC/XS Scale',EUROSC:'EuroScale',CYBORI:'Cyber',ENERGY:'Energy (OP-CP)'};
+const hoy=()=>new Date().toISOString().slice(0,10);
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},600);}
+async function fetchAll(t){
+  const out=[];let ord=t==='epelsa_data'?'key':'id';
+  for(let off=0;;off+=1000){
+    let r;
+    try{r=await A.rest(t+'?select=*&order='+ord+'.asc&limit=1000&offset='+off);}
+    catch(e){if(e.status===400&&ord){ord=null;r=await A.rest(t+'?select=*&limit=1000&offset='+off);}else throw e;}
+    r=r||[];out.push(...r);if(r.length<1000)break;
+  }
+  return out;
+}
+function note(id,html,cls){$(id).innerHTML='<div class="'+(cls||'okb')+'">'+html+'</div>';}
+async function lastBackup(){
+  try{
+    const r=await A.rest('actividad?select=ts&accion=ilike.*Copia de seguridad*&order=ts.desc&limit=1');
+    const el=$('bk-last');
+    if(!r||!r.length){el.innerHTML='<div class="warn">Todavía no hay ninguna copia registrada. Descarga una ahora.</div>';return;}
+    const d=new Date(r[0].ts),dias=Math.floor((Date.now()-d)/864e5);
+    el.innerHTML='<div class="'+(dias>30?'warn':'okb')+'">Última copia: <b>'+d.toLocaleDateString('es-ES')+'</b> ('+(dias<1?'hoy':'hace '+dias+' día'+(dias==1?'':'s'))+')'+(dias>30?' · conviene hacer una nueva (mensual).':'')+'</div>';
+  }catch(e){$('bk-last').textContent='';}
+}
+$('bk-full').onclick=async()=>{
+  const b=$('bk-full'),t0=b.textContent;b.disabled=true;
+  try{
+    const tablas={},faltan=[];
+    for(const t of BK_TABLES){
+      b.textContent='Leyendo '+t+'…';
+      try{tablas[t]=await fetchAll(t);}catch(e){if(e.status===404||e.status===400)faltan.push(t);else throw e;}
+    }
+    const pkg={portal:'Portal de Soporte · Grupo Epelsa',formato:2,exportado:new Date().toISOString(),por:me.email,tablas};
+    dl('copia_portal_'+hoy()+'.json',JSON.stringify(pkg));
+    PortalRoles.log('Base de datos','Copia de seguridad descargada',{tablas:Object.keys(tablas).map(k=>k+': '+tablas[k].length)});
+    note('bk-res','Copia descargada: '+Object.keys(tablas).map(k=>'<b>'+tablas[k].length+'</b> '+k).join(' · ')+(faltan.length?'<br>No existen en tu base de datos (se omiten): '+faltan.join(', '):''));
+    lastBackup();
+  }catch(e){note('bk-res','No se pudo crear la copia: '+esc(e.message),'warn');}
+  b.disabled=false;b.textContent=t0;
+};
+// ── Hojas de claves ──
+async function hcGet(){const r=await A.rest('epelsa_data?key=eq.algo_all&select=value');return (r&&r[0]&&r[0].value&&typeof r[0].value==='object')?r[0].value:{};}
+async function hcPut(v){await A.rest('epelsa_data?on_conflict=key',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:[{key:'algo_all',value:v,ts:new Date().toISOString()}]});}
+const hcCount=v=>Object.keys(HC_TABS).map(k=>(Array.isArray(v[k])?v[k].length:0));
+const hcKey=r=>(r.ID_Password||'')+'|'+(r.ID_Orden||'');
+async function hcInfo(){
+  try{const v=await hcGet(),c=hcCount(v),tot=c.reduce((a,b)=>a+b,0);
+    $('hc-info').innerHTML='En la base de datos: <b>'+tot+'</b> hojas · '+Object.keys(HC_TABS).map((k,i)=>HC_TABS[k]+' '+c[i]).join(' · ');
+  }catch(e){$('hc-info').textContent='No se pudo leer: '+e.message;}
+}
+$('hc-json').onclick=async()=>{try{const v=await hcGet();const o={};Object.keys(HC_TABS).forEach(k=>o[k]=Array.isArray(v[k])?v[k]:[]);dl('claves_hojas_'+hoy()+'.json',JSON.stringify(o));PortalRoles.log('Base de datos','Hojas de claves exportadas (JSON)',{registros:hcCount(o).reduce((a,b)=>a+b,0)});note('hc-res','Exportadas '+hcCount(o).reduce((a,b)=>a+b,0)+' hojas.');}catch(e){note('hc-res',esc(e.message),'warn');}};
+$('hc-csv').onclick=async()=>{
+  try{const v=await hcGet(),cols=['Producto','ID_Orden','ID_Password','COD_CLI','NIF','Email','Nombre','Telefono','Pais','Empresa','Provincia','Observaciones','Fecha'];
+    const cell=x=>{x=String(x==null?'':x);return /[";\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+    const lines=[cols.join(';')];Object.keys(HC_TABS).forEach(k=>(v[k]||[]).forEach(r=>lines.push(cols.map(c=>c==='Producto'?HC_TABS[k]:r[c]).map(cell).join(';'))));
+    dl('claves_hojas_'+hoy()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');note('hc-res','Exportadas '+(lines.length-1)+' hojas a CSV (se abre con Excel).');
+  }catch(e){note('hc-res',esc(e.message),'warn');}
+};
+let hcMode='';
+$('hc-imp').onclick=()=>{hcMode='merge';$('hc-file').click();};
+$('hc-rep').onclick=()=>{hcMode='replace';$('hc-file').click();};
+$('hc-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!Object.keys(HC_TABS).some(k=>Array.isArray(d[k])))throw new Error('El archivo no tiene el formato de hojas de claves (PCSCALE, EUROSC, CYBORI, ENERGY).');
+    const cur=await hcGet();
+    if(hcMode==='merge'){
+      const out=Object.assign({},cur);let add=0;
+      Object.keys(HC_TABS).forEach(k=>{if(!Array.isArray(d[k]))return;const a=(Array.isArray(cur[k])?cur[k]:[]).slice(),s=new Set(a.map(hcKey));
+        d[k].forEach(r=>{if((r.ID_Password||r.ID_Orden)&&!s.has(hcKey(r))){a.push(r);s.add(hcKey(r));add++;}});out[k]=a;});
+      if(!add){note('hc-res','No hay registros nuevos: todo lo del archivo ya estaba en la base de datos.');return;}
+      if(!confirm('Se añadirán '+add+' hojas nuevas. No se modifica ni borra nada de lo existente.\n¿Continuar?'))return;
+      await hcPut(out);PortalRoles.log('Base de datos','Hojas de claves importadas (añadir)',{añadidas:add});
+      note('hc-res','Importadas <b>'+add+'</b> hojas nuevas.');
+    }else{
+      const n=hcCount(d).reduce((a,b)=>a+b,0);
+      if(prompt('Vas a SUSTITUIR todas las hojas actuales por las '+n+' del archivo.\nSe descargará antes una copia de lo actual.\n\nEscribe SUSTITUIR para continuar:')!=='SUSTITUIR')return;
+      dl('claves_hojas_ANTES_de_restaurar_'+hoy()+'.json',JSON.stringify(cur));
+      await new Promise(r=>setTimeout(r,700));
+      const out=Object.assign({},cur);Object.keys(HC_TABS).forEach(k=>{out[k]=Array.isArray(d[k])?d[k]:[];});
+      await hcPut(out);PortalRoles.log('Base de datos','Hojas de claves restauradas (sustituir)',{registros:n});
+      note('hc-res','Restauradas <b>'+n+'</b> hojas. La copia de lo anterior se ha descargado por si hay que volver atrás.');
+    }
+    const v=await hcGet(),c=hcCount(v);hcInfo();
+  }catch(err){note('hc-res',esc(err.message),'warn');}
+};
+// ── Restaurar epelsa_data desde copia completa ──
+let rsPkg=null;
+$('rs-pick').onclick=()=>$('rs-file').click();
+$('rs-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const p=JSON.parse(await f.text());const rows=p&&p.tablas&&p.tablas.epelsa_data;
+    if(!Array.isArray(rows))throw new Error('No es una copia completa del portal (falta epelsa_data).');
+    rsPkg=rows;$('rs-name').textContent=f.name+' · exportada '+(p.exportado?new Date(p.exportado).toLocaleString('es-ES'):'');
+    const NM={rma_all:'RMAs',algo_all:'Hojas de claves',epelsa_cal_data:'Calendario'};
+    $('rs-keys').innerHTML=rows.map((r,i)=>'<label><input type="checkbox" data-i="'+i+'"> <b>'+esc(NM[r.key]||r.key)+'</b> <span class="mini" style="margin:0">('+esc(r.key)+' · '+Math.round(JSON.stringify(r.value).length/1024)+' KB)</span></label>').join('');
+    $('rs-go').style.display='';$('rs-res').innerHTML='';
+  }catch(err){rsPkg=null;$('rs-keys').innerHTML='';$('rs-go').style.display='none';note('rs-res',esc(err.message),'warn');}
+};
+$('rs-go').onclick=async()=>{
+  const sel=[...document.querySelectorAll('#rs-keys input:checked')].map(x=>rsPkg[+x.dataset.i]);
+  if(!sel.length){note('rs-res','Marca al menos un apartado.','warn');return;}
+  if(prompt('Vas a SUSTITUIR '+sel.map(s=>s.key).join(', ')+' por lo que hay en la copia.\nSe descargará antes lo actual.\n\nEscribe SUSTITUIR para continuar:')!=='SUSTITUIR')return;
+  try{
+    const now=await A.rest('epelsa_data?key=in.('+sel.map(s=>'"'+s.key+'"').join(',')+')&select=*');
+    dl('datos_ANTES_de_restaurar_'+hoy()+'.json',JSON.stringify(now||[]));
+    await new Promise(r=>setTimeout(r,700));
+    await A.rest('epelsa_data?on_conflict=key',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:sel.map(s=>({key:s.key,value:s.value,ts:new Date().toISOString()}))});
+    PortalRoles.log('Base de datos','Datos restaurados desde copia',{claves:sel.map(s=>s.key)});
+    note('rs-res','Restaurado: '+sel.map(s=>'<b>'+esc(s.key)+'</b>').join(', ')+'. Se descargó lo anterior por seguridad. Recarga las demás páginas del portal.');
+    hcInfo();
+  }catch(err){note('rs-res',esc(err.message),'warn');}
+};
 (async()=>{
-  const me=await A.guard({roles:['owner']});
+  const me=await A.guard({roles:['owner']});window.me=me;
   U.header({title:'GRUPO EPELSA',sub:'Base de datos',icon:'🗄️',me,back:true});
-  showCfg();check();setInterval(check,60000);
+  window.me=me;showCfg();check();setInterval(check,60000);lastBackup();hcInfo();
 })();
 </script>
 </body>
