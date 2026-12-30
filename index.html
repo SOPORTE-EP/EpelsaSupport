@@ -87,6 +87,21 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 @keyframes pendPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(220,38,38,0)}}
 .pend{animation:pendPulse 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pend{animation:none}}
+
+.pnd{max-width:860px;margin:0 auto;background:var(--surf);border:1px solid var(--bdr);border-radius:14px;box-shadow:var(--sh);padding:14px 16px}
+.pnd .ph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:700;color:var(--navy);font-size:15px}
+.pnd .ph small{font-weight:500;color:var(--muted);font-size:12.5px}
+.pnd .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pnd .pi{display:block;text-decoration:none;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.10);border-radius:10px;padding:10px 12px;transition:transform .12s,box-shadow .12s}
+.pnd .pi:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(245,158,11,.25)}
+.pnd .pi .n{display:block;font-size:26px;font-weight:800;line-height:1.1;color:#b45309}
+.pnd .pi .l{display:block;font-size:12.5px;font-weight:600;color:var(--txt);margin-top:2px}
+.pnd .pi.chat{border-color:rgba(37,99,235,.4);background:rgba(37,99,235,.08)}.pnd .pi.chat .n{color:var(--blue)}
+body.dark .pnd .pi .n{color:#fbbf24}body.dark .pnd .pi.chat .n{color:#93c5fd}
+.calm1{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:8px;color:#16a34a;font-weight:600;font-size:14px;padding:4px 2px}
+.app .glob{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#dc2626;color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(220,38,38,.45);cursor:pointer;animation:pendPulse 2.4s ease-in-out infinite}
+.app span.st{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.app .glob{animation:none}}
 .hide{display:none!important}
 @media(max-width:700px){.apps{grid-template-columns:1fr}.app{padding:16px}}
 @media(max-width:900px){.auth-wrap{padding-bottom:76px}#ver{right:auto!important;left:18px;bottom:24px!important}}
@@ -170,7 +185,7 @@ body.dark .al.on .n{color:#fbbf24}body.dark .al.on.info .n{color:#fff}
 <script>
 const $=id=>document.getElementById(id);
 const A=PortalAuth, U=PortalUI;
-setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.7');},0);
+setTimeout(()=>{const v=$('ver');if(v)v.textContent='Versión: '+(U.appVersion||'2.14.9');},0);
 const show=v=>{['v-auth','v-state','v-home'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   if(v==='v-auth')U.mountPal();};
 const setMsg=(id,txt,kind)=>{const m=$(id);m.className='msg'+(txt?' '+kind:'');m.textContent=txt||'';};
@@ -262,33 +277,22 @@ async function boot(){
 let AL=[],BD={};
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 function al(href,n,l,sub,o){o=o||{};return {href,n:+n||0,l,sub:sub||'',info:!!o.info,stat:!!o.stat,tick:!!o.tick,zero:o.zero||'Nada pendiente',btn:o.btn||'Revisar'};}
-function badge(app,txt,href){(BD[app]=BD[app]||[]).push('<span class="badge b-warn pend" data-href="'+href+'" role="link">'+U.esc(txt)+'</span>');}
-document.addEventListener('click',e=>{const b=e.target.closest('.pend[data-href]');if(b){e.preventDefault();e.stopPropagation();location.href=b.dataset.href;}},true);
+let ST={};
+function badge(app,txt,href){const n=+((String(txt).match(/\d+/)||[1])[0]);const o=BD[app]=BD[app]||{n:0,href:href,t:[]};o.n+=n;o.t.push(txt);}
+document.addEventListener('click',e=>{const b=e.target.closest('.glob[data-href]');if(b){e.preventDefault();e.stopPropagation();location.href=b.dataset.href;}},true);
 function drawAlerts(){
   const box=$('alerts');
   if(!AL.length){box.classList.add('hide');return;}
   box.classList.remove('hide');
-  const on=AL.filter(a=>a.n>0&&!a.stat).sort((a,b)=>a.info-b.info),urgent=on.filter(a=>!a.info).length;
-  // 1) Franja con los avisos desplazándose (si no hay nada, mensaje fijo)
-  let tick;
+  // Solo lo que requiere acción (las cifras informativas van en cada aplicación)
+  const on=AL.filter(a=>a.n>0&&!a.stat&&!a.info);
   if(on.length){
-    const items=on.map(a=>'<a class="'+(a.info?'info':'')+'" href="'+a.href+'"><b>'+a.n+'</b> '+U.esc(a.l.charAt(0).toLowerCase()+a.l.slice(1))+(a.sub&&!a.info?' · <span style="font-weight:500;color:var(--muted)">'+U.esc(a.sub)+'</span>':'')+'</a>').join('');
-    tick='<div class="tick"><div class="tl">🔔 '+(urgent?urgent+' por atender':'Avisos')+'</div><div class="tv"><div class="tt" id="tt">'+items+items+'</div></div></div>';
-  }else tick='<div class="tick calm"><div class="tl">✓ Al día</div><div class="tv"><div class="tt" style="animation:none;white-space:normal"><span class="i">No hay nada pendiente ahora mismo.</span></div></div></div>';
-  // 2) Tarjetas: siempre visibles; las que tienen número llevan botón
-  const cards=AL.filter(a=>!a.tick).map(a=>'<div class="card al'+(a.n>0?' on':'')+(a.info||a.stat?' info':'')+'"><div class="n">'+a.n+'</div><div class="l">'+U.esc(a.l)+'</div><div class="s">'+U.esc(a.n>0?a.sub:a.zero)+'</div>'+
-    (a.n>0?'<a class="rv" href="'+a.href+'">'+U.esc(a.btn)+' →</a>':(a.stat?'':'<div class="ok">✓ Al día</div>'))+'</div>').join('');
-  box.innerHTML='<div class="cw" id="cw"><button class="carr l" id="cl" aria-label="Anteriores">‹</button><div class="agrid" id="ag">'+cards+'</div><button class="carr r" id="cr" aria-label="Siguientes">›</button></div>'+tick;
-  const ag=$('ag'),cw=$('cw');
-  const upd=()=>{const ov=ag.scrollWidth>ag.clientWidth+4;cw.classList.toggle('more',ov);cw.classList.toggle('atstart',ag.scrollLeft<=4);cw.classList.toggle('atend',ag.scrollLeft+ag.clientWidth>=ag.scrollWidth-4);};
-  $('cl').onclick=()=>ag.scrollBy({left:-ag.clientWidth*.8});$('cr').onclick=()=>ag.scrollBy({left:ag.clientWidth*.8});
-  ag.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
-  if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(ag);[...ag.children].forEach(c=>ro.observe(c));}
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(upd);
-  [150,600,1500].forEach(t=>setTimeout(upd,t));
-  upd();
-  const tt=$('tt');if(tt){const w=tt.scrollWidth/2;tt.style.setProperty('--dur',Math.max(18,Math.round(w/55))+'s');}
-  Object.keys(BD).forEach(id=>{const c=document.querySelector('.app[data-id="'+id+'"]');if(c)c.insertAdjacentHTML('beforeend','<div class="pends">'+BD[id].join('')+'</div>');});
+    const tot=on.reduce((t,a)=>t+a.n,0);
+    box.innerHTML='<div class="pnd"><div class="ph">🔔 Pendiente de atender <small>· '+pl(tot,'cosa','cosas')+'</small></div><div class="pg">'+
+      on.map(a=>'<a class="pi'+(a.tick?' chat':'')+'" href="'+a.href+'"><span class="n">'+a.n+'</span><span class="l">'+U.esc(a.l)+'</span></a>').join('')+'</div></div>';
+  }else box.innerHTML='<div class="calm1">✓ Todo al día</div>';
+  Object.keys(BD).forEach(id=>{const c=document.querySelector('.app[data-id="'+id+'"]');if(c&&!c.querySelector('.glob'))c.insertAdjacentHTML('beforeend','<span class="glob" data-href="'+BD[id].href+'" role="link" title="'+U.esc(BD[id].t.join(' · '))+'">'+BD[id].n+'</span>');});
+  Object.keys(ST).forEach(id=>{const c=document.querySelector('.app[data-id="'+id+'"] > div:not(.ic)');if(c&&!c.querySelector('.st'))c.insertAdjacentHTML('beforeend','<span class="st">'+U.esc(ST[id])+'</span>');});
 }
 async function loadKpis(me){
   try{
@@ -307,6 +311,9 @@ async function loadKpis(me){
       }
       AL.push(al('usuarios.html',r.cuentas,r.cuentas==1?'Cuenta por aprobar':'Cuentas por aprobar','Registros nuevos'));
       if(r.cuentas_total!==undefined)AL.push(al('usuarios.html',r.cuentas_total,r.cuentas_total==1?'Cuenta existente':'Cuentas existentes','Aprobadas y activas',{stat:1,zero:'ninguna',btn:'Ver'}));
+      if(r.inc_total!==undefined)ST.incidencias=r.inc_total+' en total';
+      ST.rmas=(+r.rmas_abiertos||0)+(+r.rmas_abiertos==1?' abierto':' abiertos')+(r.rmas_total!==undefined?' · '+r.rmas_total+' en total':'');
+      if(r.cuentas_total!==undefined)ST.usuarios=r.cuentas_total+' cuentas';
       if(+r.chats_sin_atender){AL.push(al('ayuda.html',r.chats_sin_atender,r.chats_sin_atender==1?'Chat sin leer':'Chats sin leer','Mensajes esperando respuesta',{tick:1}));badge('ayuda',pl(+r.chats_sin_atender,'chat sin leer','chats sin leer'),'ayuda.html');}
       if(+r.inc_sin_responder)badge('incidencias',pl(+r.inc_sin_responder,'sin responder','sin responder'),'incidencias.html');
       if(+r.solicitudes)badge('rmas',pl(+r.solicitudes,'solicitud de RMA','solicitudes de RMA'),'rmas.html?sol=1');
@@ -324,6 +331,8 @@ async function loadKpis(me){
       AL.push(al('incidencias.html',ni,ni==1?'Incidencia activa':'Incidencias activas','En seguimiento por Soporte',{zero:'ninguna abierta'}));
       AL.push(al('mis-rmas.html',ns,ns==1?'Solicitud de RMA pendiente':'Solicitudes de RMA pendientes','Esperando respuesta de Soporte',{zero:'ninguna'}));
       AL.push(al('mis-rmas.html',ab.length,ab.length==1?'RMA abierto':'RMAs abiertos',(rm||[]).length+' en total',{info:true,zero:'ninguno abierto'}));
+      ST['mis-rmas']=ab.length+(ab.length==1?' abierto':' abiertos')+' · '+(rm||[]).length+' en total';
+      ST.incidencias=ni+(ni==1?' activa':' activas');
       if(+chat){AL.push(al('ayuda.html',+chat,+chat==1?'Mensaje nuevo de Soporte':'Mensajes nuevos de Soporte','En el chat de Ayuda',{tick:1,btn:'Ver chat'}));badge('ayuda','💬 '+(+chat)+' nuevo'+(+chat==1?'':'s'),'ayuda.html');}
       if(nr)badge('incidencias','Respuestas recibidas: '+nr,'incidencias.html');
       if(ns)badge('mis-rmas',pl(ns,'solicitud pendiente','solicitudes pendientes'),'mis-rmas.html');

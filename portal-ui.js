@@ -66,7 +66,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 const UI={
   version:'2026-12-16a',
-  appVersion:'2.14.7',
+  appVersion:'2.14.9',
   esc,
   toast(msg,kind){
     let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
