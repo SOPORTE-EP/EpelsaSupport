@@ -55,7 +55,7 @@ if(A&&A.APPS){
   }
   if(!A.APPS.some(function(a){return a.id==='actualizaciones';})){
     A.APPS.push({id:'actualizaciones',name:'Actualizaciones',icon:'⬇️',file:'actualizaciones.html',roles:ALL.slice(),
-                 desc:'Firmware, software y drivers por modelo'});
+                 desc:'Actualizaciones de software, drivers y firmware'});
   }
   if(!A.APPS.some(function(a){return a.id==='formaciones';})){
     A.APPS.push({id:'formaciones',name:'Formaciones',icon:'🎓',file:'formaciones.html',roles:ALL.slice(),
