@@ -5,17 +5,303 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Actualizaciones · Portal de Soporte</title>
 <link rel="stylesheet" href="portal.css?v=2026-12-29a">
+<style>
+.xbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.crumb{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-right:auto;font-size:17px;font-weight:700;min-width:0}
+.crumb button{background:none;border:0;color:var(--txt);font:inherit;cursor:pointer;padding:4px 7px;border-radius:7px}
+.crumb button:hover{background:rgba(var(--rgb),.1)}
+.crumb button.last{cursor:default}.crumb button.last:hover{background:none}
+.crumb .sep{color:var(--mut,#94a3b8)}
+.xq{padding:9px 14px;border:1px solid var(--bdr);border-radius:22px;background:var(--surf);color:var(--txt);width:210px;outline:none}
+.xq:focus{border-color:var(--blue)}
+.xnote{background:rgba(var(--rgb),.07);border:1px solid var(--bdr);border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.xnote span{flex:1;white-space:pre-wrap}
+.xl{border:1px solid var(--bdr);border-radius:12px;background:var(--surf);overflow:hidden}
+.xr{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--bdr);cursor:default}
+.xr:last-child{border-bottom:0}
+.xr.fo{cursor:pointer}.xr:hover{background:rgba(var(--rgb),.06)}
+.xr.dro{background:rgba(var(--rgb),.16);outline:2px dashed var(--blue);outline-offset:-3px}
+.xi{font-size:24px;width:34px;text-align:center;flex:none}
+.xf{width:34px;height:34px;border-radius:8px;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.xt{flex:1;min-width:0}.xt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.xt .sub{font-size:12px;color:var(--mut,#64748b)}
+.xs{font-size:12px;color:var(--mut,#64748b);white-space:nowrap}
+.xa{display:flex;gap:4px;flex:none}
+.xa button{background:none;border:1px solid transparent;border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--txt);font-size:14px}
+.xa button:hover{border-color:var(--bdr);background:var(--surf)}
+.xdrop{margin-top:14px;border:2px dashed var(--bdr);border-radius:12px;padding:20px;text-align:center;color:var(--mut,#64748b);font-size:14px}
+.xdrop.on{border-color:var(--blue);background:rgba(var(--rgb),.08);color:var(--txt)}
+.xemp{padding:34px 16px;text-align:center;color:var(--mut,#64748b)}
+.xmenu{position:fixed;z-index:400;background:var(--surf);border:1px solid var(--bdr);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:5px;min-width:190px}
+.xmenu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 11px;border-radius:7px;cursor:pointer;color:var(--txt);font:inherit;font-size:14px}
+.xmenu button:hover{background:rgba(var(--rgb),.12)}.xmenu .dg{color:#dc2626}
+.xprog{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:350;background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:11px 16px;box-shadow:0 8px 28px rgba(0,0,0,.25);min-width:260px;display:none;font-size:13px}
+.xprog .bar{height:6px;background:var(--bdr);border-radius:4px;margin-top:7px;overflow:hidden}.xprog .bar i{display:block;height:100%;background:var(--blue);width:0}
+.mv{max-height:300px;overflow:auto;border:1px solid var(--bdr);border-radius:10px}
+.mv button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bdr);padding:8px 11px;cursor:pointer;color:var(--txt);font:inherit;font-size:14px}
+.mv button:hover{background:rgba(var(--rgb),.12)}.mv button[disabled]{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){.xs.d{display:none}.xq{width:100%}.xr{padding:10px}.xdrop{display:none}}
+</style>
 </head>
 <body>
 <header id="hdr"></header>
-<main class="wrap"></main>
+<main class="wrap">
+  <div class="xbar">
+    <div class="crumb" id="crumb"></div>
+    <input class="xq" id="q" type="search" placeholder="🔍 Buscar en todas las carpetas…">
+    
+    <button class="btn" id="b-nf" style="display:none">📁 Nueva carpeta</button>
+    <button class="btn pri" id="b-up" style="display:none">⬆ Subir ficheros</button>
+    <input type="file" id="i-files" multiple hidden>
+    <input type="file" id="i-dir" webkitdirectory hidden>
+  </div>
+  <div id="note"></div>
+  <div class="xl" id="list"></div>
+  <div class="xdrop" id="drop" style="display:none">Arrastra aquí ficheros o carpetas para subirlos a esta carpeta<br><a href="#" id="b-ud" style="font-size:13px">o elige una carpeta entera del equipo</a></div>
+</main>
+
+<div class="ov" id="o-nf"><div class="mb" style="max-width:460px"><h2 id="nf-h">📁 Nueva carpeta</h2><form id="f-nf" class="fgrid">
+  <div class="fg full"><label>Nombre *</label><input id="nf-n" required maxlength="120" placeholder="Ej: TouchScale XS"></div>
+  <div class="fg full"><label>Nota (opcional)</label><textarea id="nf-t" maxlength="2000" style="min-height:60px" placeholder="Ej: Versión estable para los equipos con Debian Buster"></textarea></div>
+  <label class="full" style="display:flex;gap:7px;align-items:center;font-size:13px"><input type="checkbox" id="nf-p"> 🔒 Solo Soporte (los distribuidores no la ven ni lo que contiene)</label>
+  <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="PortalUI.closeOv('o-nf')">Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></div></div>
+
+<div class="ov" id="o-rn"><div class="mb" style="max-width:440px"><h2>✏️ Renombrar</h2><form id="f-rn" class="fgrid">
+  <div class="fg full"><input id="rn-n" required maxlength="200"></div>
+  <div class="full" style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" onclick="PortalUI.closeOv('o-rn')">Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></div></div>
+
+<div class="ov" id="o-mv"><div class="mb" style="max-width:460px"><h2>📂 Mover a…</h2><p class="sub" id="mv-w"></p><div class="mv" id="mv-l"></div>
+  <div style="text-align:right;margin-top:12px"><button class="btn" onclick="PortalUI.closeOv('o-mv')">Cancelar</button></div></div></div>
+<div class="xprog" id="prog"><div id="prog-t"></div><div class="bar"><i id="prog-b"></i></div></div>
 <div id="toast"></div>
 <script src="portal-core.js"></script>
 <script src="portal-roles.js?v=2026-12-29a"></script>
 <script src="portal-ui.js?v=2026-12-29a"></script>
-<script src="portal-repo.js?v=2026-12-29a"></script>
 <script>
-PortalRepo.init({"seccion": "actualizaciones", "sub": "Actualizaciones de software, drivers y firmware", "icon": "⬇️", "cats": ["Firmware", "Software", "Driver", "Utilidad", "Notas de versión", "Otros"], "needModelo": true, "needVersion": true, "verEj": "Ej. 3.4.1", "group": true, "subir": "Subir actualización", "aviso": "Ya puedes consultar y descargar ficheros; el repositorio se irá completando.", "vacio": "Todavía no hay actualizaciones publicadas."});
+(async function(){
+var A=PortalAuth,U=PortalUI,R=PortalRoles,esc=U.esc,$=function(id){return document.getElementById(id);};
+var BUCKET='repositorio',SEC='actualizaciones',MAXB=50*1024*1024;
+var me=await A.guard({roles:R.ALL});
+U.header({title:'GRUPO EPELSA',sub:'Actualizaciones de software, drivers y firmware',icon:'⬇️',me:me,back:true});
+var canUp=R.canEdit(me),owner=R.isOwner(me);
+var carp=[],fics=[],cur=null,q='';
+var fsize=function(n){return n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';};
+var fdate=function(s){try{return new Date(s).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});}catch(e){return '';}};
+var uuid=function(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);};
+var ext=function(n){return(String(n).split('.').pop()||'').toLowerCase();};
+var cmp=function(a,b){return String(a).localeCompare(String(b),'es',{numeric:true,sensitivity:'base'});};
+function badge(n){var e=ext(n),col=/zip|rar|7z|gz|tgz|tar|bz2|xz/.test(e)?'#a16207':/exe|msi|bin|apk|deb|run|sh/.test(e)?'#475569':/img|iso|fw|hex|rom/.test(e)?'#7c3aed':/pdf/.test(e)?'#dc2626':/docx?|txt|rtf/.test(e)?'#2563eb':/xlsx?|csv/.test(e)?'#16a34a':'#0891b2';
+  return '<div class="xf" style="background:'+col+'">'+esc((e||'FILE').slice(0,4).toUpperCase())+'</div>';}
+function sbH(t,x){return Object.assign({apikey:A.CFG.key,Authorization:'Bearer '+(t||A.CFG.key)},x||{});}
+async function sErr(r,d){var m='';try{m=(await r.json()).message;}catch(e){}return new Error(m||(d+' ('+r.status+')'));}
+async function upload(path,file){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:sbH(t,{'Content-Type':file.type||'application/octet-stream','x-upsert':'false'}),body:file});
+  if(!r.ok)throw await sErr(r,'Error al subir');}
+async function signed(path,name){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/sign/'+BUCKET+'/'+path,{method:'POST',headers:sbH(t,{'Content-Type':'application/json'}),body:JSON.stringify({expiresIn:120})});
+  var j=await r.json();if(!r.ok||!j.signedURL)throw new Error(j.message||'No se pudo generar el enlace');
+  return A.CFG.url+'/storage/v1'+j.signedURL+(name?'&download='+encodeURIComponent(name):'');}
+async function removeFile(path){var t=await A.token();
+  var r=await fetch(A.CFG.url+'/storage/v1/object/'+BUCKET+'/'+path,{method:'DELETE',headers:sbH(t)});
+  if(!r.ok)throw await sErr(r,'Error al borrar');}
+
+/* ── Datos ── */
+async function load(){
+  try{carp=await A.rest('repo_carpetas?seccion=eq.'+SEC+'&select=*&limit=5000')||[];fics=await A.rest('repo_ficheros?seccion=eq.'+SEC+'&select=*&limit=20000')||[];}
+  catch(e){carp=[];fics=[];U.toast('No se pudo cargar. ¿Has ejecutado supabase_repositorio_carpetas.sql? '+e.message,'err');}
+}
+var byId=function(id){for(var i=0;i<carp.length;i++)if(carp[i].id===id)return carp[i];return null;};
+function path(id){var l=[],c=byId(id),n=0;while(c&&n++<50){l.unshift(c);c=c.parent_id?byId(c.parent_id):null;}return l;}
+function hidden(id){return path(id).some(function(c){return c.solo_personal;});}
+function kids(id){return carp.filter(function(c){return (c.parent_id||null)===id;}).sort(function(a,b){return cmp(a.nombre,b.nombre);});}
+function files(id){return fics.filter(function(f){return (f.carpeta_id||null)===id;}).sort(function(a,b){return cmp(a.nombre,b.nombre);});}
+function count(id){var n=files(id).length;kids(id).forEach(function(c){n+=count(c.id);});return n;}
+function freeName(list,name){var low=list.map(function(x){return x.toLowerCase();});if(low.indexOf(name.toLowerCase())<0)return name;
+  var m=name.match(/^(.*?)(\.[^.]*)?$/),b=m[1],e=m[2]||'',i=2;while(low.indexOf((b+' ('+i+')'+e).toLowerCase())>=0)i++;return b+' ('+i+')'+e;}
+
+/* ── Vista ── */
+function go(id){cur=id||null;q='';$('q').value='';history.replaceState(null,'','#'+(cur?'f='+cur:''));render();}
+function render(){
+  if(cur&&!byId(cur))cur=null;
+  var p=path(cur),h='<button data-g="" class="'+(cur?'':'last')+'">⬇️ Actualizaciones</button>';
+  p.forEach(function(c,i){h+='<span class="sep">/</span><button data-g="'+c.id+'" class="'+(i===p.length-1?'last':'')+'">'+esc(c.nombre)+'</button>';});
+  $('crumb').innerHTML=q?'<button class="last">Resultados de «'+esc(q)+'»</button>':h;
+  var cf=cur?byId(cur):null;
+  $('note').innerHTML=cf&&cf.nota&&!q?'<div class="xnote">ℹ️ <span>'+esc(cf.nota)+'</span></div>':'';
+  $('b-nf').style.display=$('b-up').style.display=canUp&&!q?'':'none';
+  $('drop').style.display=canUp&&!q?'':'none';
+  var rows='',any=false;
+  if(q){
+    var qs=q.toLowerCase().split(/\s+/).filter(Boolean);
+    var hit=function(txt){txt=txt.toLowerCase();return qs.every(function(w){return txt.indexOf(w)>=0;});};
+    carp.filter(function(c){return hit(path(c.id).map(function(x){return x.nombre;}).join(' '));}).sort(function(a,b){return cmp(a.nombre,b.nombre);}).forEach(function(c){rows+=rowFolder(c,true);any=true;});
+    fics.filter(function(f){return hit(path(f.carpeta_id).map(function(x){return x.nombre;}).join(' ')+' '+f.nombre);}).sort(function(a,b){return cmp(a.nombre,b.nombre);}).forEach(function(f){rows+=rowFile(f,true);any=true;});
+  }else{
+    kids(cur).forEach(function(c){rows+=rowFolder(c);any=true;});
+    files(cur).forEach(function(f){rows+=rowFile(f);any=true;});
+  }
+  $('list').innerHTML=rows||'<div class="xemp">'+(q?'Sin resultados.':(cur?'Carpeta vacía.':'Todavía no hay nada.')+(canUp?' Crea una carpeta o sube ficheros.':''))+'</div>';
+}
+function menuBtn(t,id){return canUp||owner?'<button data-mn="'+t+id+'" title="Más">⋯</button>':'';}
+function rowFolder(c,showPath){
+  var n=count(c.id),sub=(showPath?path(c.parent_id).map(function(x){return x.nombre;}).join(' / ')+(c.parent_id?' · ':''):'')+n+(n===1?' fichero':' ficheros');
+  return '<div class="xr fo" data-fo="'+c.id+'"><div class="xi">📁</div><div class="xt"><b>'+esc(c.nombre)+(c.solo_personal?' <span class="badge b-amb" title="Los distribuidores no la ven">🔒 Solo Soporte</span>':'')+'</b><span class="sub">'+esc(sub)+'</span></div>'+
+    '<span class="xs d">'+fdate(c.updated_at)+'</span><div class="xa">'+menuBtn('c',c.id)+'</div></div>';
+}
+function rowFile(f,showPath){
+  var where=showPath&&f.carpeta_id?path(f.carpeta_id).map(function(x){return x.nombre;}).join(' / '):'';
+  return '<div class="xr" draggable="'+(canUp?'true':'false')+'" data-fi="'+f.id+'">'+badge(f.nombre)+'<div class="xt"><b>'+esc(f.nombre)+'</b>'+(where?'<span class="sub">📁 '+esc(where)+'</span>':'')+'</div>'+
+    '<span class="xs">'+fsize(f.size)+'</span><span class="xs d">'+fdate(f.created_at)+'</span><div class="xa"><button data-dl="'+f.id+'" title="Descargar">⬇</button>'+menuBtn('f',f.id)+'</div></div>';
+}
+
+/* ── Menú ⋯ ── */
+var menuEl=null;
+function closeMenu(){if(menuEl){menuEl.remove();menuEl=null;}}
+function openMenu(btn,key){closeMenu();var t=key[0],id=+key.slice(1),o=t==='c'?byId(id):fics.filter(function(x){return x.id===id;})[0];if(!o)return;
+  var b=[];
+  if(t==='f')b.push(['dl','⬇ Descargar']);
+  if(canUp){b.push(['rn','✏️ Renombrar']);b.push(['mv','📂 Mover a…']);
+    if(t==='c'){b.push(['nt','📝 Editar nota']);b.push(['pv',o.solo_personal?'🔓 Hacer visible a distribuidores':'🔒 Marcar «Solo Soporte»']);}}
+  if(owner)b.push(['del','🗑️ Eliminar','dg']);
+  var m=document.createElement('div');m.className='xmenu';
+  m.innerHTML=b.map(function(x){return '<button data-a="'+x[0]+'" class="'+(x[2]||'')+'">'+x[1]+'</button>';}).join('');
+  document.body.appendChild(m);var r=btn.getBoundingClientRect();
+  m.style.top=Math.min(r.bottom+4,window.innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,window.innerWidth-m.offsetWidth-8))+'px';
+  m.onclick=function(e){var a=e.target.getAttribute('data-a');if(!a)return;closeMenu();act(a,t,o);};menuEl=m;}
+function act(a,t,o){
+  if(a==='dl')return download(o);
+  if(a==='rn')return askRename(t,o);
+  if(a==='mv')return askMove(t,o);
+  if(a==='nt')return openFolderForm(o);
+  if(a==='pv')return setPrivate(o);
+  if(a==='del')return del(t,o);
+}
+async function download(f){try{var u=await signed(f.path,f.nombre);var a=document.createElement('a');a.href=u;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}catch(e){U.toast(e.message,'err');}}
+
+/* ── Carpetas ── */
+var editF=null;
+function openFolderForm(c){editF=c||null;$('nf-h').textContent=c?'📝 Editar carpeta':'📁 Nueva carpeta';$('f-nf').reset();
+  if(c){$('nf-n').value=c.nombre;$('nf-t').value=c.nota||'';$('nf-p').checked=!!c.solo_personal;}
+  U.openOv('o-nf');setTimeout(function(){$('nf-n').focus();},50);}
+function dupErr(e){return /duplicate|unique|repo_(carpetas|ficheros)_uq/i.test(e.message)?new Error('Ya existe algo con ese nombre en esta carpeta'):e;}
+$('f-nf').onsubmit=async function(ev){ev.preventDefault();
+  var body={nombre:$('nf-n').value.trim(),nota:$('nf-t').value.trim()||null,solo_personal:$('nf-p').checked};
+  if(/[\/\\]/.test(body.nombre))return U.toast('El nombre no puede llevar / ni \\','err');
+  try{if(editF){await A.rest('repo_carpetas?id=eq.'+editF.id,{method:'PATCH',body:body});R.log('Actualizaciones','editar carpeta',{nombre:body.nombre});}
+    else{body.seccion=SEC;body.parent_id=cur;await A.rest('repo_carpetas',{method:'POST',body:body});R.log('Actualizaciones','crear carpeta',{nombre:body.nombre});}
+    U.closeOv('o-nf');await load();render();U.toast('Guardado','ok');}
+  catch(e){U.toast(dupErr(e).message,'err');}};
+async function setPrivate(c){try{await A.rest('repo_carpetas?id=eq.'+c.id,{method:'PATCH',body:{solo_personal:!c.solo_personal}});
+  R.log('Actualizaciones',c.solo_personal?'carpeta visible':'carpeta solo Soporte',{nombre:c.nombre});await load();render();U.toast(c.solo_personal?'Ahora la ven los distribuidores':'Ahora solo la ve el personal de Soporte','ok');}catch(e){U.toast(e.message,'err');}}
+async function ensureFolder(parent,name,cache){var k=(parent||0)+'|'+name.toLowerCase();if(cache[k])return cache[k];
+  var f=carp.filter(function(c){return (c.parent_id||null)===parent&&c.nombre.toLowerCase()===name.toLowerCase();})[0];
+  if(!f){var r=await A.rest('repo_carpetas',{method:'POST',body:{seccion:SEC,parent_id:parent,nombre:name},prefer:'return=representation'});f=r&&r[0];if(!f)throw new Error('No se pudo crear la carpeta «'+name+'»');carp.push(f);}
+  cache[k]=f.id;return f.id;}
+
+/* ── Renombrar / mover / eliminar ── */
+var rnT=null,rnO=null;
+function askRename(t,o){rnT=t;rnO=o;$('rn-n').value=o.nombre;U.openOv('o-rn');setTimeout(function(){var i=$('rn-n');i.focus();var d=t==='f'?i.value.lastIndexOf('.'):-1;i.setSelectionRange(0,d>0?d:i.value.length);},50);}
+$('f-rn').onsubmit=async function(ev){ev.preventDefault();var n=$('rn-n').value.trim();if(!n||/[\/\\]/.test(n))return U.toast('Nombre no válido','err');
+  try{await A.rest((rnT==='c'?'repo_carpetas':'repo_ficheros')+'?id=eq.'+rnO.id,{method:'PATCH',body:{nombre:n}});R.log('Actualizaciones','renombrar',{antes:rnO.nombre,despues:n});
+    U.closeOv('o-rn');await load();render();U.toast('Renombrado','ok');}catch(e){U.toast(dupErr(e).message,'err');}};
+var mvT=null,mvO=null;
+function descend(id,anc){var c=byId(id),n=0;while(c&&n++<50){if(c.id===anc)return true;c=c.parent_id?byId(c.parent_id):null;}return false;}
+function askMove(t,o){mvT=t;mvO=o;$('mv-w').textContent='«'+o.nombre+'»';
+  var h='<button data-to="">⬇️ Actualizaciones (raíz)</button>';
+  var walk=function(pid,depth){kids(pid).forEach(function(c){var bad=t==='c'&&descend(c.id,o.id);
+    h+='<button data-to="'+c.id+'"'+(bad?' disabled':'')+' style="padding-left:'+(11+depth*18)+'px">📁 '+esc(c.nombre)+'</button>';if(!bad)walk(c.id,depth+1);});};
+  walk(null,1);$('mv-l').innerHTML=h;U.openOv('o-mv');}
+$('mv-l').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;U.closeOv('o-mv');moveTo(mvT,mvO,b.getAttribute('data-to')?+b.getAttribute('data-to'):null);};
+async function moveTo(t,o,to){
+  if(t==='c'&&(o.parent_id||null)===to||t==='f'&&(o.carpeta_id||null)===to)return;
+  try{if(t==='c')await A.rest('repo_carpetas?id=eq.'+o.id,{method:'PATCH',body:{parent_id:to}});else await A.rest('repo_ficheros?id=eq.'+o.id,{method:'PATCH',body:{carpeta_id:to}});
+    R.log('Actualizaciones','mover',{nombre:o.nombre});await load();render();U.toast('Movido','ok');}catch(e){U.toast(dupErr(e).message,'err');}}
+async function del(t,o){if(!owner)return;
+  if(t==='c'){if(kids(o.id).length||files(o.id).length)return U.toast('La carpeta no está vacía: vacíala primero (o muévela)','err');
+    if(!confirm('¿Eliminar la carpeta «'+o.nombre+'»?'))return;
+    try{var r=await A.rest('repo_carpetas?id=eq.'+o.id,{method:'DELETE',prefer:'return=representation'});if(!r||!r.length)throw new Error('No se pudo eliminar');R.log('Actualizaciones','eliminar carpeta',{nombre:o.nombre});await load();render();U.toast('Eliminada','ok');}catch(e){U.toast(e.message,'err');}return;}
+  if(!confirm('¿Eliminar DEFINITIVAMENTE «'+o.nombre+'»?\nSe borrará el fichero. No se puede deshacer.'))return;
+  try{await removeFile(o.path);var res=await A.rest('repo_ficheros?id=eq.'+o.id,{method:'DELETE',prefer:'return=representation'});if(!res||!res.length)throw new Error('No se pudo eliminar la ficha');
+    try{await A.rest('repo_items?path=eq.'+encodeURIComponent(o.path),{method:'DELETE'});}catch(e){}
+    R.log('Actualizaciones','eliminar fichero',{archivo:o.nombre});await load();render();U.toast('Eliminado','ok');}catch(e){U.toast(e.message,'err');}}
+
+/* ── Subida (ficheros sueltos o carpetas con estructura) ── */
+var busy=false;
+async function uploadItems(items,target){ // items: [{file, dirs:[...]}]
+  if(!canUp||busy||!items.length)return;busy=true;var ok=0,fail=[],cache={},done=0,total=items.length;
+  $('prog').style.display='block';
+  try{
+    for(var i=0;i<items.length;i++){var it=items[i],f=it.file;
+      $('prog-t').textContent='Subiendo '+(i+1)+' de '+total+': '+f.name;$('prog-b').style.width=(100*i/total)+'%';
+      try{
+        if(f.size>MAXB)throw new Error('supera 50 MB');
+        if(!f.size)throw new Error('está vacío');
+        var pid=target;for(var d=0;d<it.dirs.length;d++)pid=await ensureFolder(pid,it.dirs[d],cache);
+        var nm=freeName(files(pid).map(function(x){return x.nombre;}),f.name.replace(/[\/\\]/g,'_'));
+        var safe=nm.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-120);
+        var p=SEC+'/'+uuid()+'/'+safe;
+        await upload(p,f);
+        try{var r=await A.rest('repo_ficheros',{method:'POST',body:{seccion:SEC,carpeta_id:pid,nombre:nm,mime:f.type||null,size:f.size,path:p},prefer:'return=representation'});if(r&&r[0])fics.push(r[0]);}
+        catch(e){try{await removeFile(p);}catch(x){}throw dupErr(e);}
+        ok++;
+      }catch(e){fail.push(f.name+' ('+e.message+')');}
+    }
+    if(ok)R.log('Actualizaciones','subir',{ficheros:ok});
+  }finally{busy=false;$('prog').style.display='none';}
+  await load();render();
+  if(fail.length)U.toast('Subidos '+ok+'. No se pudo: '+fail.slice(0,3).join('; ')+(fail.length>3?'…':''),'err');else U.toast(ok+(ok===1?' fichero subido':' ficheros subidos'),'ok');
+}
+function fromFileList(list){var out=[];for(var i=0;i<list.length;i++){var f=list[i],rp=f.webkitRelativePath||'';var parts=rp?rp.split('/'):[f.name];out.push({file:f,dirs:parts.slice(0,-1)});}return out;}
+function readEntries(rd){return new Promise(function(res,rej){rd.readEntries(res,rej);});}
+async function walkEntry(en,dirs,out){
+  if(en.isFile){await new Promise(function(res){en.file(function(f){out.push({file:f,dirs:dirs});res();},res);});}
+  else if(en.isDirectory){var rd=en.createReader(),all=[],b;do{b=await readEntries(rd);all=all.concat(Array.prototype.slice.call(b));}while(b.length);
+    for(var i=0;i<all.length;i++)await walkEntry(all[i],dirs.concat([en.name]),out);}}
+async function fromDrop(dt){var out=[];
+  if(dt.items&&dt.items.length&&dt.items[0].webkitGetAsEntry){var ens=[];for(var i=0;i<dt.items.length;i++){var e=dt.items[i].webkitGetAsEntry();if(e)ens.push(e);}
+    for(var j=0;j<ens.length;j++)await walkEntry(ens[j],[],out);}
+  else out=fromFileList(dt.files);return out;}
+
+/* ── Eventos ── */
+$('list').onclick=function(e){
+  var m=e.target.closest('[data-mn]');if(m){e.stopPropagation();return openMenu(m,m.getAttribute('data-mn'));}
+  var d=e.target.closest('[data-dl]');if(d){var f=fics.filter(function(x){return x.id===+d.getAttribute('data-dl');})[0];if(f)download(f);return;}
+  var fo=e.target.closest('[data-fo]');if(fo){go(+fo.getAttribute('data-fo'));}};
+$('crumb').onclick=function(e){var b=e.target.closest('[data-g]');if(b&&!b.classList.contains('last'))go(b.getAttribute('data-g')?+b.getAttribute('data-g'):null);};
+document.addEventListener('click',function(e){if(menuEl&&!e.target.closest('.xmenu'))closeMenu();});
+$('q').oninput=function(){q=this.value.trim();render();};
+
+$('b-nf').onclick=function(){openFolderForm(null);};
+$('b-up').onclick=function(){$('i-files').value='';$('i-files').click();};
+$('b-ud').onclick=function(e){e.preventDefault();$('i-dir').value='';$('i-dir').click();};
+$('i-files').onchange=function(){uploadItems(fromFileList(this.files),cur);};
+$('i-dir').onchange=function(){uploadItems(fromFileList(this.files),cur);};
+// arrastrar ficheros desde el equipo
+var dz=$('drop');
+['dragenter','dragover'].forEach(function(n){document.addEventListener(n,function(e){if(!canUp)return;var t=e.dataTransfer&&e.dataTransfer.types;
+  if(t&&Array.prototype.indexOf.call(t,'Files')>=0){e.preventDefault();var fo=e.target.closest&&e.target.closest('[data-fo]');
+    document.querySelectorAll('.dro').forEach(function(x){x.classList.remove('dro');});dz.classList.toggle('on',!fo);if(fo)fo.classList.add('dro');}});});
+document.addEventListener('dragleave',function(e){if(!e.relatedTarget){dz.classList.remove('on');document.querySelectorAll('.dro').forEach(function(x){x.classList.remove('dro');});}});
+document.addEventListener('drop',async function(e){
+  document.querySelectorAll('.dro').forEach(function(x){x.classList.remove('dro');});dz.classList.remove('on');
+  if(!canUp)return;var dt=e.dataTransfer;if(!dt)return;
+  if(dragId){return;}
+  if(dt.types&&Array.prototype.indexOf.call(dt.types,'Files')>=0){e.preventDefault();var fo=e.target.closest&&e.target.closest('[data-fo]');
+    var tgt=fo?+fo.getAttribute('data-fo'):cur;var items=await fromDrop(dt);uploadItems(items,tgt);}});
+// mover arrastrando un fichero a una carpeta
+var dragId=null;
+$('list').addEventListener('dragstart',function(e){var r=e.target.closest('[data-fi]');if(!r||!canUp)return;dragId=+r.getAttribute('data-fi');e.dataTransfer.setData('text/plain','f'+dragId);e.dataTransfer.effectAllowed='move';});
+$('list').addEventListener('dragend',function(){dragId=null;document.querySelectorAll('.dro').forEach(function(x){x.classList.remove('dro');});});
+$('list').addEventListener('dragover',function(e){if(dragId==null)return;var fo=e.target.closest('[data-fo]');if(fo){e.preventDefault();document.querySelectorAll('.dro').forEach(function(x){x.classList.remove('dro');});fo.classList.add('dro');}});
+$('list').addEventListener('drop',function(e){if(dragId==null)return;var fo=e.target.closest('[data-fo]');if(!fo)return;e.preventDefault();
+  var f=fics.filter(function(x){return x.id===dragId;})[0];dragId=null;if(f)moveTo('f',f,+fo.getAttribute('data-fo'));});
+window.addEventListener('hashchange',function(){var m=location.hash.match(/f=(\d+)/);cur=m?+m[1]:null;render();});
+
+var hm=location.hash.match(/f=(\d+)/);cur=hm?+hm[1]:null;
+await load();render();
+})();
 </script>
 </body>
 </html>
