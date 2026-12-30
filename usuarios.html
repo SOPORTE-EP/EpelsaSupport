@@ -41,9 +41,9 @@ tr.chg td{background:var(--blight)}
       <input autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" id="q" class="grow" placeholder="Buscar por nombre, correo o empresa…">
       <button class="btn sm" id="reload">↻ Actualizar</button>
     </div>
-    <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo.</p>
+    <p class="muted" style="font-size:12px;margin-bottom:10px">El <b>distribuidor</b> asignado decide qué RMAs ve el usuario en «Mis RMAs» (se compara sin acentos ni mayúsculas). Elige uno de la lista de la web de RMAs o escríbelo. El <b>NIF / CIF</b> sirve para que vea sus <b>hojas de claves</b> (también las que tengan su correo).</p>
     <div class="tw"><table class="t">
-      <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>Rol</th><th>Departamento</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
+      <thead><tr><th>Usuario</th><th>Empresa indicada</th><th>Distribuidor asignado</th><th>NIF / CIF</th><th>Rol</th><th>Departamento</th><th>Estado</th><th>Contraseña</th><th>Alta</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div id="empty" class="empty" style="display:none">No hay usuarios en esta vista.</div>
@@ -81,7 +81,7 @@ function drawChips(){
 function render(){
   drawChips();
   const q=$('q').value.trim().toLowerCase();
-  const list=rows.filter(r=>(filt==='all'||r.status===filt)&&(!q||[r.nombre,r.email,r.empresa,r.distribuidor].some(v=>String(v||'').toLowerCase().includes(q))));
+  const list=rows.filter(r=>(filt==='all'||r.status===filt)&&(!q||[r.nombre,r.email,r.empresa,r.distribuidor,r.nif].some(v=>String(v||'').toLowerCase().includes(q))));
   const R=PortalRoles, ed=R.canEdit(me), own=R.isOwner(me);
   $('tb').innerHTML=list.map(r=>{
     const self=r.id===me.id;
@@ -95,6 +95,7 @@ function render(){
     return '<tr data-id="'+r.id+'"><td><b>'+(r.role==='owner'?'★ ':'')+esc(r.nombre||'—')+'</b><div class="sub">'+esc(r.email)+(self?' · (tú)':'')+(r.telefono?'<br>📞 '+esc(r.telefono):'')+'</div></td>'+
     '<td><input class="u-in f-emp" value="'+esc(r.empresa||'')+'" placeholder="—" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
     '<td><input class="u-in f-dist" list="dl-dist" value="'+esc(r.distribuidor||'')+'" placeholder="'+(lock?'—':'Sin asignar')+'" maxlength="160"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
+    '<td><input class="u-in f-nif" value="'+esc(r.nif||'')+'" placeholder="—" maxlength="40" style="min-width:110px"'+(ed&&!(r.role==='owner'||(r.role==='admin'&&!own))?'':' disabled')+'></td>'+
     '<td>'+roleSel+'</td>'+
     '<td>'+(lock?'<span class="sub">'+esc(r.departamento||'—')+'</span>':'<select class="u-in f-dep"'+(isStaffRole(r.role)?'':' disabled')+'><option value="">'+(isStaffRole(r.role)?'— elegir —':'—')+'</option>'+DEPTS.map(d=>'<option'+(r.departamento===d?' selected':'')+'>'+d+'</option>').join('')+'</select>')+'</td>'+
     '<td><select class="u-in f-st"'+dis+'>'+['pending','approved','rejected'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+LBL[s]+'</option>').join('')+'</select></td>'+
@@ -106,16 +107,18 @@ function render(){
   }).join('');
   $('empty').style.display=list.length?'none':'';bar();
 }
-function rowVals(tr){const d=tr.querySelector('.f-dep');const v={empresa:tr.querySelector('.f-emp').value.trim(),distribuidor:tr.querySelector('.f-dist').value.trim()||null,role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
+function rowVals(tr){const d=tr.querySelector('.f-dep');const v={empresa:tr.querySelector('.f-emp').value.trim(),distribuidor:tr.querySelector('.f-dist').value.trim()||null,nif:(tr.querySelector('.f-nif').value.trim()||null),role:tr.querySelector('.f-role').value,status:tr.querySelector('.f-st').value};
   if(d)v.departamento=isStaffRole(v.role)?(d.value||null):null;return v;}
 function dirty(tr){
   const r=rows.find(x=>x.id===tr.dataset.id),v=rowVals(tr);
-  const ch=(v.empresa||'')!==(r.empresa||'')||(v.distribuidor||'')!==(r.distribuidor||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
+  const ch=(v.empresa||'')!==(r.empresa||'')||(v.distribuidor||'')!==(r.distribuidor||'')||(v.nif||'')!==(r.nif||'')||v.role!==r.role||v.status!==r.status||('departamento' in v&&(v.departamento||'')!==(r.departamento||''));
   tr.classList.toggle('chg',ch);bar();
 }
 function bar(){const n=document.querySelectorAll('tr.chg').length;$('apbar').style.display=n?'flex':'none';$('ap-n').textContent=n;}
 async function save(tr,patch){
   const id=tr.dataset.id;
+  const cur=rows.find(x=>x.id===id)||{};
+  if('nif' in patch&&(patch.nif||'')===(cur.nif||''))delete patch.nif;   // solo se envía si cambia
   try{
     const res=await A.rest('profiles?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:patch,prefer:'return=representation'});
     if(!res||!res.length)throw new Error('No se pudo guardar (permisos).');
@@ -174,7 +177,9 @@ $('ap-ok').onclick=async()=>{
   const btn=$('ap-ok');btn.disabled=true;let ok=0,err=null;
   for(const j of jobs){
     try{
-      const res=await A.rest('profiles?id=eq.'+encodeURIComponent(j.id),{method:'PATCH',body:j.v,prefer:'return=representation'});
+      const body=Object.assign({},j.v),cur=rows.find(x=>x.id===j.id)||{};
+      if((body.nif||'')===(cur.nif||''))delete body.nif;
+      const res=await A.rest('profiles?id=eq.'+encodeURIComponent(j.id),{method:'PATCH',body:body,prefer:'return=representation'});
       if(!res||!res.length)throw new Error('No se pudo guardar (permisos).');
       Object.assign(rows.find(x=>x.id===j.id),res[0]);ok++;
     }catch(e){err=e.message;}

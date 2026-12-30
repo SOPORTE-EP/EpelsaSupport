@@ -40,9 +40,10 @@ if(A&&A.APPS){
   A.APPS.forEach(function(a){
     if(a.id==='incidencias')a.roles=ALL.slice();
     else if(a.id==='mis-rmas')a.roles=['user'];
+    else if(a.id==='claves')a.roles=ALL.slice();
     else a.roles=STAFF.slice();
     if(a.id==='rmas')a.icon='📦';
-    if(a.id==='calendario')a.name='Calendario de Empleo';
+    if(a.id==='calendario')a.name='Calendario laboral';
   });
   if(!A.APPS.some(function(a){return a.id==='ayuda';})){
     A.APPS.push({id:'ayuda',name:'Ayuda',icon:'💬',file:'ayuda.html',roles:ALL.slice(),
@@ -94,9 +95,9 @@ var CFG={
               block:['deleteCurrentEvent','deleteCurrentHoliday','deleteCurrentUser','editEvent','editHoliday','editUser','openAddEvent','openAddEventForDate','openAddEventForUser','openAddHoliday','openAddUser','quickDeleteEvent','saveEvent','saveHoliday','saveUser','sbSaveConfig'],
               hide:['btnE','btn-logout','edit-mode-banner']},
   claves:    {label:'Passwords', flags:[],
-              block:['confirmBulkDel','confirmDel','genNew','openBulkDel','openDel','sbSaveConfig'],
+              block:['confirmBulkDel','confirmDel','genNew','openBulkDel','openDel','sbSaveConfig','importHist'],
               hide:['btnE','btnF','btn-logout'],
-              allow:['genNew'],keep:['btnF'],note:'Empleado: puede generar hojas'}
+              allow:[],mine:true}
 };
 function g(name){return window[name];}
 function safe(fn){try{if(typeof window[fn]==='function')window[fn]();}catch(e){}}
@@ -217,8 +218,8 @@ function wireReadOnly(app,me){
   try{new MutationObserver(function(){lock();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   /* 4) etiqueta visible en la cabecera */
   var nav=document.querySelector('header .hnav')||document.querySelector('header');
-  if(nav){var b=document.createElement('span');b.className='ro-badge';b.textContent=cfg.note?'✏️ '+cfg.note:'👁 Solo consulta';
-    b.title=cfg.note?'Tu perfil es Empleado: puedes ver todo y, además, '+cfg.note.split(': ')[1]+'. No puedes modificar ni eliminar lo demás.':'Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
+  if(nav){var b=document.createElement('span');b.className='ro-badge';b.textContent=cfg.mine?'👁 Mis hojas':cfg.note?'✏️ '+cfg.note:'👁 Solo consulta';
+    b.title=cfg.mine?'Solo ves y descargas las hojas asociadas a tu correo o a tu NIF.':cfg.note?'Tu perfil es Empleado: puedes ver todo y, además, '+cfg.note.split(': ')[1]+'. No puedes modificar ni eliminar lo demás.':'Tu perfil es Empleado: puedes ver todo, pero no modificar ni eliminar.';nav.insertBefore(b,nav.firstChild);}
 }
 
 
