@@ -730,15 +730,9 @@ var _SB_STATIC_KEY = PortalAuth.CFG.key;
 // el valor del localStorage tiene prioridad (permite rotación de claves
 // sin redesplegar el HTML).
 function getSBCfg(){
-  var stored = null;
-  try { stored = JSON.parse(localStorage.getItem(_SB_CFG_K)||'null'); } catch{}
-  if(stored && stored.url && stored.key) return stored;
-  if(_SB_STATIC_URL && _SB_STATIC_KEY){
-    var cfg = {url:_SB_STATIC_URL, key:_SB_STATIC_KEY};
-    // Persiste en localStorage para que el modal muestre los valores actuales
-    try { localStorage.setItem(_SB_CFG_K, JSON.stringify(cfg)); } catch{}
-    return cfg;
-  }
+  // Siempre la conexión del portal (portal-core.js); se ignora cualquier configuración antigua guardada en el navegador
+  try { localStorage.removeItem(_SB_CFG_K); } catch{}
+  if(_SB_STATIC_URL && _SB_STATIC_KEY) return {url:_SB_STATIC_URL, key:_SB_STATIC_KEY};
   return null;
 }
 
